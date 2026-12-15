@@ -1,0 +1,240 @@
+name: Nöroanatomi 0.2.0 paketlerini üret, dene ve taslağa ekle
+on:
+  push:
+    branches: [packages/v0.2.0]
+    paths: ['signed/**', '.github/workflows/packages.yml', 'packaging/**']
+permissions:
+  contents: read
+concurrency:
+  group: packages-v0.2.0
+  cancel-in-progress: false
+env:
+  VERSION: 0.2.0
+  APK: signed/Neuroanatomy-0.2.0-Android.apk
+  APK_SHA: 26eded23f98a093755cc1323d9e22ce24b255207ad449bdfb7f0edccfc24d03f
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: packages/v0.2.0
+          persist-credentials: false
+      - run: test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - name: Web uygulamasını derle ve APK içindeki her dosyayı karşılaştır
+        run: |
+          echo "$APK_SHA  $APK" | sha256sum --check
+          npm ci
+          npm test
+          npm run build
+          (cd dist && sha256sum --check --quiet ../signed/web-files.sha256)
+          python3 - <<'PY'
+          import os
+          from pathlib import Path
+          from zipfile import ZipFile
+          root = Path('dist')
+          with ZipFile(os.environ['APK']) as z:
+              expected = {f"assets/{p.relative_to(root)}": p for p in root.rglob('*') if p.is_file()}
+              actual = [n for n in z.namelist() if n.startswith('assets/')]
+              assert sorted(actual) == sorted(expected), 'APK ve web dosya listeleri farklı'
+              for name, path in expected.items():
+                  assert z.read(name) == path.read_bytes(), name
+              print(len(expected), "web dosyası doğrulandı")
+          PY
+          mkdir release
+          cp "$APK" release/
+      - name: Windows ve Linux için tam ve Lite paketlerini oluştur
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -y squashfs-tools python3-pil
+          npm ci --prefix packaging --ignore-scripts
+          go version
+          for platform in win32 linux; do
+            /usr/bin/python3 packaging/build.py "$platform" --icon dist/icon.png --version "$VERSION"
+            /usr/bin/python3 packaging/build.py "$platform" --icon dist/icon.png --version "$VERSION" --lite
+          done
+      - name: Arşivleri aç ve özetlerini hesapla
+        run: |
+          cd release
+          for zip in *.zip; do
+            unzip -tq "$zip"
+            unzip -p "$zip" Neuroanatomy/Neuroanatomy.exe > "$RUNNER_TEMP/probe.exe"
+            file "$RUNNER_TEMP/probe.exe" | grep -F 'PE32+'
+          done
+          for image in *.AppImage; do
+            dir=$(mktemp -d)
+            path=$(realpath "$image")
+            (cd "$dir" && "$path" --appimage-extract >/dev/null && test -x squashfs-root/neuroanatomy)
+          done
+          sha256sum *.zip *.apk *.AppImage > SHA256SUMS.txt
+          test "$(wc -l < SHA256SUMS.txt)" = 5
+          sha256sum -c SHA256SUMS.txt
+      - uses: actions/upload-artifact@v7
+        with:
+          path: release/
+          name: packages-0.2.0
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 3
+          overwrite: true
+  Windows:
+    needs: build
+    runs-on: windows-2025
+    timeout-minutes: 8
+    steps:
+      - uses: actions/download-artifact@v6
+        with:
+          name: packages-0.2.0
+          path: release
+      - name: Taşınabilir paketi Windows'ta aç ve dersin yüklendiğini doğrula
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          Set-Location release
+          $file = 'Neuroanatomy-0.2.0-Windows-x64-portable.zip'
+          $digest = (Get-FileHash $file -Algorithm SHA256).Hash.ToLowerInvariant()
+          if ((Get-Content SHA256SUMS.txt) -notcontains "$digest  $file") { throw 'SHA-256' }
+          Expand-Archive $file -DestinationPath .
+          Add-Type -AssemblyName UIAutomationClient
+          Add-Type -AssemblyName UIAutomationTypes
+          $e = Start-Process .\Neuroanatomy\Neuroanatomy.exe -ArgumentList '--force-renderer-accessibility' -PassThru
+          try {
+            for ($i = 0; $i -lt 20; $i++) {
+              Start-Sleep 2
+              $e.Refresh()
+              if ($e.HasExited) { throw 'Program beklenmedik şekilde kapandı' }
+              if ($e.MainWindowTitle -notlike '*Nöroanatomi*') { continue }
+              $a = [Windows.Automation.AutomationElement]::FromHandle($e.MainWindowHandle)
+              $items = $a.FindAll([Windows.Automation.TreeScope]::Descendants,[Windows.Automation.Condition]::TrueCondition)
+              $names = @($items | ForEach-Object { $_.Current.Name })
+              if ($names -match 'Sonraki adım|İleri|Devam et') { break }
+            }
+            Write-Output $e.MainWindowTitle
+            $names | Select-Object -First 60
+            if ($e.MainWindowTitle -notlike '*Nöroanatomi*') { throw 'Atlas penceresi açılamadı' }
+            if (-not ($names -match 'Sonraki adım|İleri|Devam et')) { throw 'Ders yüklenemedi' }
+          } finally {
+            if (-not $e.HasExited) { $e.CloseMainWindow() }
+          }
+  Android:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: packages/v0.2.0
+          persist-credentials: false
+      - run: test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+      - name: Android 15 üzerinde APK imzasını, güncellemeyi ve ders geçişini doğrula
+        run: |
+          echo "$APK_SHA  $APK" | sha256sum --check
+          curl -fsSL --retry 3 "https://github.com/$GITHUB_REPOSITORY/releases/download/v0.1.0/Neuroanatomy-0.1.0-Android.apk" -o previous.apk
+          echo '2e60884668bf64b1786a96ed8401952a9624b9a1a0fc8d4b49bee0c559356155  previous.apk' | sha256sum --check
+          export PATH="$ANDROID_HOME/emulator:$ANDROID_HOME/cmdline-tools/latest/bin:$ANDROID_HOME/platform-tools:$PATH"
+          if ! test -w /dev/kvm; then sudo setfacl -m u:"$(id -un)":rw /dev/kvm; fi
+          sdkmanager --install "emulator" "build-tools;35.0.0" "system-images;android-35;google_apis;x86_64" >/dev/null
+          export PATH="$ANDROID_HOME/build-tools/35.0.0:$PATH"
+          apksigner verify --print-certs "$APK" | grep -F 'Signer #1 certificate SHA-256 digest: c102944399da400e2c0485aea6903e745c75ac0a2008dd51cbf667c69250f965'
+          zipalign -c 4 "$APK"
+          aapt2 dump badging "$APK" | grep -F "name='io.github.kaansavukduran.neuroanatomy' versionCode='2' versionName='0.2.0'"
+          export ANDROID_USER_HOME="$RUNNER_TEMP/android-user"
+          export ANDROID_AVD_HOME="$ANDROID_USER_HOME/avd"
+          export ANDROID_EMULATOR_HOME="$ANDROID_USER_HOME"
+          mkdir -p "$ANDROID_AVD_HOME"
+          echo no | avdmanager create avd --force -n atlas -p "$ANDROID_AVD_HOME/atlas.avd" -k 'system-images;android-35;google_apis;x86_64' --device pixel_5
+          if ! test -s "$ANDROID_AVD_HOME/atlas.ini"; then
+            printf 'avd.ini.encoding=UTF-8\npath=%s\ntarget=android-35\n' "$ANDROID_AVD_HOME/atlas.avd" > "$ANDROID_AVD_HOME/atlas.ini"
+          fi
+          test -s "$ANDROID_AVD_HOME/atlas.avd/config.ini"
+          emulator -list-avds | grep -w atlas
+          emulator -avd atlas -no-window -gpu swiftshader -no-snapshot -noaudio -no-boot-anim > emulator.log 2>&1 &
+          emulator_pid=$!
+          trap 'adb emu kill || true' EXIT
+          sleep 6
+          kill -0 "$emulator_pid" || { tail -40 emulator.log; exit 1; }
+          timeout 80 adb wait-for-device || { tail -30 emulator.log; exit 1; }
+          timeout 230 bash -c 'until adb shell getprop sys.boot_completed | grep -q 1; do sleep 3; done'
+          adb shell input keyevent 82
+          adb shell settings put global window_animation_scale 0
+          adb shell settings put global transition_animation_scale 0
+          adb install previous.apk
+          adb install -r "$APK"
+          adb shell dumpsys package io.github.kaansavukduran.neuroanatomy | grep -F 'versionName=0.2.0'
+          adb shell am start -W -n io.github.kaansavukduran.neuroanatomy/.MainActivity
+          sleep 15
+          adb logcat -d -s chromium:W AndroidRuntime:E | tail -20
+          adb shell uiautomator dump /sdcard/window.xml
+          sleep 3
+          adb shell uiautomator dump /sdcard/window.xml
+          adb pull /sdcard/window.xml
+          adb exec-out screencap -p > atlas.png
+          python3 - <<'PY'
+          import re, subprocess
+          from xml.etree import ElementTree as ET
+          nodes = list(ET.parse('window.xml').iter())
+          assert any(n.get('class') == 'android.webkit.WebView' for n in nodes)
+          labels = lambda n: (n.get('text', '')+' '+n.get('content-desc', '')).strip()
+          names = [labels(n) for n in nodes if labels(n)]
+          print('Açılış', names[:80])
+          assert any('Dinle' in name for name in names)
+          assert any('Gözden beyne' in v for v in names), 'İlk keşif adımı bulunamadı'
+          for n in sorted(nodes, key=lambda n: n.get('clickable')!='true'):
+              if not re.search(r'Sonraki adım|İleri|Devam et', labels(n)):
+                  continue
+              x1,y1,x2,y2 = map(int, re.findall(r'-?\d+',n.get('bounds')))
+              if x1 < x2 and y1 < y2 and x1 >= 0 and y1 >= 0:
+                  subprocess.run(['adb','shell','input','tap',str((x1+x2)//2),str((y1+y2)//2)],check=True)
+                  break
+          else:
+              raise RuntimeError('İlerleme düğmesi bulunamadı')
+          PY
+          sleep 4
+          adb exec-out screencap -p > ders.png
+          adb shell uiautomator dump /sdcard/next.xml
+          adb pull /sdcard/next.xml
+          python3 - <<'PY'
+          from xml.etree import ElementTree as ET
+          def labels(xml):
+              return [v for n in ET.parse(xml).iter() for v in [n.get('text'), n.get('content-desc')] if v]
+          after = labels('next.xml')
+          changed = set(after).difference(labels('window.xml'))
+          print('İkinci adım', after[:80])
+          print('Yeni başlıklar', sorted(changed))
+          assert any('Işık içeri girer' in v for v in changed), 'İkinci keşif adımı bulunamadı'
+          assert any('Dinle' in v for v in after), 'İkinci ders açılamadı'
+          PY
+      - name: Ekran görüntülerini inceleme için sakla
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: Android-15
+          path: |
+            atlas.png
+            ders.png
+            window.xml
+            next.xml
+          retention-days: 3
+          overwrite: true
+  stage:
+    needs: [build, Windows, Android]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v6
+        with:
+          name: packages-0.2.0
+          path: release
+      - name: Beş paketi ve özetleri yalnızca mevcut taslağa ekle
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          (cd release && sha256sum --check SHA256SUMS.txt)
+          test "$(gh release view v0.2.0 --json isDraft --jq .isDraft)" = true
+          gh release upload v0.2.0 release/*
