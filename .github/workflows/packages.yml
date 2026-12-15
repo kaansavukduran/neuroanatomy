@@ -1,0 +1,58 @@
+name: Nöroanatomi 0.1.0 paketlerini doğrula ve taslağa ekle
+on:
+  push:
+    branches: [packages/v0.1.0]
+permissions:
+  contents: write
+jobs:
+  package:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: packages/v0.1.0
+          persist-credentials: false
+      - run: test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - name: Web dosyalarını ve imzalı APK özetini doğrula
+        run: |
+          echo '2e60884668bf64b1786a96ed8401952a9624b9a1a0fc8d4b49bee0c559356155  signed/Neuroanatomy-0.1.0-Android.apk' | sha256sum --check
+          npm ci
+          npm test
+          npm run build
+          (cd dist && sha256sum --check --quiet ../signed/web-files.sha256)
+          mkdir release
+          cp signed/Neuroanatomy-0.1.0-Android.apk release/
+      - name: Masaüstü paketlerini oluştur
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -y squashfs-tools python3-pil
+          npm ci --prefix packaging --ignore-scripts
+          go version
+          for platform in win32 linux; do
+            /usr/bin/python3 packaging/build.py "$platform" --icon public/icon.png
+            /usr/bin/python3 packaging/build.py "$platform" --icon public/icon.png --lite
+          done
+      - name: Arşivleri aç ve doğrula
+        run: |
+          cd release
+          for zip in *.zip; do
+            unzip -tq "$zip"
+            unzip -p "$zip" Neuroanatomy/Neuroanatomy.exe > "$RUNNER_TEMP/probe.exe"
+            file "$RUNNER_TEMP/probe.exe" | grep 'PE32+'
+          done
+          for image in *.AppImage; do
+            dir=$(mktemp -d)
+            path=$(realpath "$image")
+            (cd "$dir" && "$path" --appimage-extract >/dev/null && test -x squashfs-root/neuroanatomy)
+          done
+          sha256sum *.zip *.apk *.AppImage > SHA256SUMS.txt
+          sha256sum -c SHA256SUMS.txt
+      - name: Doğrulanmış dosyaları var olan sürüm taslağına ekle
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          test "$(gh release view v0.1.0 --json isDraft --jq .isDraft)" = true
+          gh release upload v0.1.0 release/*
