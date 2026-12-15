@@ -55,7 +55,8 @@ with sync_playwright() as playwright:
             hit(f'.sb-choose input[value="{value}"]')
         hit(".sb-choose button")
         sb("select", "omega")
-        num("amount", "840")
+        # Immediately tap the next tab without a separate blur.
+        page.fill('[data-n="amount"]', "840")
         if mobile:
             sb("show")
         sb("tab", "science")

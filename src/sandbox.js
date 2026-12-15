@@ -187,6 +187,9 @@ export function mountSandbox(panel,report,modal,locate){
  function change(e){
   const el=e.target,k=el.dataset.n
   if(!k)return
+  // input already committed this value. Replacing the report on blur can
+  // remove a pressed tab between pointerdown and click.
+  if(e.type==='change'&&el.validity.valid&&el.dataset.applied===el.value)return
   const n=el.valueAsNumber
   if(el.type==='number'&&e.type==='input'&&(!el.validity.valid||!Number.isFinite(n)))return
   if(e.type==='change'&&!el.validity.valid){el.reportValidity();if(k==='date')el.value=draft.start;refresh();return}
@@ -206,6 +209,7 @@ export function mountSandbox(panel,report,modal,locate){
    default:return
   }
   refresh()
+  el.dataset.applied=el.value
  }
  function click(e){
   const button=e.target.closest('button[data-sb]')
