@@ -39,6 +39,7 @@ jobs:
       - name: Android 15 emülatöründe imzayı ve ilk dersi doğrula
         run: |
           set -e
+          python -m pip install --quiet pillow
           curl -fsSL --retry 2 "$SOURCE/Neuroanatomy-0.1.0-Android.apk" -o neuro.apk
           echo '2e60884668bf64b1786a96ed8401952a9624b9a1a0fc8d4b49bee0c559356155  neuro.apk' | sha256sum -c -
           export PATH="$ANDROID_HOME/emulator:$ANDROID_HOME/cmdline-tools/latest/bin:$ANDROID_HOME/platform-tools:$PATH"
@@ -66,7 +67,7 @@ jobs:
           adb shell settings put global transition_animation_scale 0
           adb install neuro.apk
           adb shell am start -W -n io.github.kaansavukduran.neuroanatomy/.MainActivity
-          sleep 12
+          sleep 17
           adb shell dumpsys activity activities | grep -F neuroanatomy | head -5
           adb exec-out screencap -p > atlas.png
           adb logcat -d -s chromium:W AndroidRuntime:E | tail -20
@@ -82,6 +83,9 @@ jobs:
           print(names[:70])
           print('WebView nodes',sum(n.get('class')=='android.webkit.WebView' for n in root.iter()))
           assert any(n.get('class')=='android.webkit.WebView' for n in root.iter())
+          assert any('Topu nasıl' in v for v in names)
+          assert any('Frontal lob' in v for v in names)
+          assert any('Dinle' in v for v in names)
           PY
 
           adb shell wm size
@@ -91,8 +95,12 @@ jobs:
           adb exec-out screencap -p > ders.png
           adb shell uiautomator dump /sdcard/next.xml
           adb pull /sdcard/next.xml
-          /usr/bin/python3 - <<'PY'
+          python - <<'PY'
           from PIL import Image
+          from xml.etree import ElementTree as ET
+          names=[v for n in ET.parse('next.xml').iter() for v in [n.get('text'),n.get('content-desc')] if v]
+          print('After tap', names[:65])
+          assert any('Öğrenme yolu' in v or 'Günlük keşif' in v for v in names)
           im=Image.open('atlas.png').convert('RGB')
           w,h=im.size
           colors=list(im.crop((0,h//5,w,2*h//3)).resize((270,400)).getdata())
