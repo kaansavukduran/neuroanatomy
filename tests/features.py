@@ -68,7 +68,7 @@ with sync_playwright() as playwright:
         sb("result", "aerobic")
         assert "Hipokampus" in page.inner_text(".sb-region")
         no_overflow()
-        hit(".sb-options > summary")
+        hit('.sb-options > summary:has-text("Besin matriksi")')
         old = page.inner_text(".food-matrix table")
         hit('.fm-choice [data-step="1"]')
         assert old != page.inner_text(".food-matrix table")
