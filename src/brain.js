@@ -6,6 +6,9 @@ import {createEyes} from './eyes.js'
 import {ocular,cutKeys,pathKeys} from './discovery.js'
 import eyeCoords from './eyes.json'
 import whole from './whole.json'
+import separated from './whole-split.json'
+import {structures,structureKeys,pose} from './volumes.js'
+import volumeViews from './volumeViews.json'
 import lateral from './lateral.json'
 import deep from './deep.json'
 
@@ -15,7 +18,7 @@ const world=new T.Scene(), camera=new T.OrthographicCamera(-1,1,1,-1,1,1200)
 const ray=new T.Raycaster(), point=new T.Vector2(), pos=new T.Vector3()
 const reduce=matchMedia('(prefers-reduced-motion: reduce)')
 const clamp=(n,lo,hi)=>Math.min(hi,Math.max(lo,n))
-const presets={oblique:[-.74,-.07],cut:[-.42,.10],path:[-.48,-1],left:[-.13,.10],right:[Math.PI+.13,.10],top:[0,Math.PI/2-.002],front:[-Math.PI/2,0],back:[Math.PI/2,0]}
+const presets={measure:[-.32,.28],oblique:[-.74,-.07],cut:[-.42,.10],path:[-.48,-1],left:[-.13,.10],right:[Math.PI+.13,.10],top:[0,Math.PI/2-.002],front:[-Math.PI/2,0],back:[Math.PI/2,0]}
 const splitVectors={frontal:[-34,19],parietal:[10,39],temporal:[-29,-30],occipital:[44,6],cerebellum:[25,-30],brainstem:[1,-36],insula:[-32,4],cingulate:[0,20],striatum:[-25,5],thalamus:[20,2],hippocampus:[12,-23],amygdala:[-22,-18],callosum:[5,9]}
 const anchors={frontal:[-53,28,47],parietal:[34,40,48],occipital:[73,0,34],temporal:[2,-24,65],cerebellum:[50,-47,32],brainstem:[17,-61,8],thalamus:[8,1,18],amygdala:[-10,-26,26],hippocampus:[11,-19,29],striatum:[-24,2,25],insula:[-17,-4,39],cingulate:[-12,32,7],callosum:[-7,21,1]}
 let eyes
@@ -23,6 +26,7 @@ let animation, destination=0
 const signals=new T.Group()
 const dotMaterial=new T.MeshBasicMaterial({color:0xffffff})
 for(let i=0;i<5;i++)signals.add(new T.Mesh(new T.SphereGeometry(1.96,16,10),dotMaterial))
+signals.visible=false
 world.add(signals)
 function stopSignals(){
  cancelAnimationFrame(animation)
@@ -56,12 +60,12 @@ export function trace(side){
  }
  animation=requestAnimationFrame(tick)
 }
-const parts=[], eyeMeshes=[], pointers=new Map(), mask=document.createElement('canvas')
+const parts=[], volumeMeshes=[], eyeMeshes=[], pointers=new Map(), mask=document.createElement('canvas')
 let renderer,ready=false,w=1,h=1,u=1,pitch=-.07,yaw=-.74,spread=0,frame,over,drag,staticLayer,onPick,onChange
-export const view={layer:'all',name:'oblique',side:'L',lobe:null,ocular:null,guide:false,selection:null,tags:true,mono:false,solo:false,split:false,zoom:1,flat:false}
+export const view={group:null,layer:'all',name:'oblique',side:'L',lobe:null,ocular:null,guide:false,selection:null,tags:true,mono:false,solo:false,split:false,zoom:1,flat:false}
 const key=m=>m.userData.key||m.name.split('_')[0].replace('basal','striatum')
 function present(k) {
-  if(view.ocular)return false
+  if(view.ocular||view.layer==='measure')return false
   if(view.solo)return k===view.selection
   if(view.lobe||cortex[k])return !!view.lobe&&view.lobe===cortex[k]?.parent
   if(view.layer==='inner')return inside.includes(k)&&k!=='insula'
@@ -70,7 +74,7 @@ function present(k) {
   return true
 }
 const meshInfo=()=>parcels.meshes[view.lobe+'_'+view.side]
-const eyeVisible=()=>!view.lobe&&!view.solo&&!view.split&&view.layer==='all'
+const eyeVisible=()=>!view.lobe&&!view.solo&&view.layer==='all'
 function direction(){
  if(view.lobe){
    const focus=meshInfo().parts[view.selection]
@@ -81,10 +85,11 @@ function direction(){
    return view.side==='L'?[0,.04]:[Math.PI,.04]
  }
  if(view.ocular)return presets[view.ocular]
- return view.layer==='all'&&!view.split&&!view.solo?presets.oblique:presets.left
+ if(view.layer==='measure')return presets.measure
+ return view.layer==='all'&&!view.solo?presets.oblique:presets.left
 }
 export function setView(name){
- view.name=name||(view.lobe?'lobe':view.ocular||((view.layer==='all'&&!view.split&&!view.solo)?'oblique':'left'))
+ view.name=name||(view.layer==='measure'?'measure':view.lobe?'lobe':view.ocular||((view.layer==='all'&&!view.solo)?'oblique':'left'))
  ;[yaw,pitch]=name?presets[name]:direction()
  view.zoom=1
  over=null
@@ -103,7 +108,7 @@ export function highlight(region,force=false,drill=false){
  view.solo=false
  over=null
  if(view.flat)view.side='L'
- if(view.lobe||view.ocular||previous||priorEye||force||region&&!present(region)||inside.includes(region)){
+ if(view.layer==='measure'||view.lobe||view.ocular||previous||priorEye||force||region&&!present(region)||inside.includes(region)){
    view.layer=region==='insula'?'insula':inside.includes(region)?'inner':'all'
    if(view.lobe!==previous||!view.lobe||force){
     view.split=!!(view.flat&&view.lobe&&view.selection&&!['lateral','medial'].some(face=>parcels.views[view.lobe+'-'+face][view.selection]))
@@ -112,10 +117,16 @@ export function highlight(region,force=false,drill=false){
    setView()
  }else draw()
 }
+export function inspectVolumes(){
+ stopSignals()
+ Object.assign(view,{layer:'measure',lobe:null,ocular:null,selection:null,split:false,solo:false,guide:false,mono:false})
+ spread=0
+ setView()
+}
 export function separate(){
- if(view.ocular||view.flat&&!view.lobe)return
+ if(view.ocular||view.layer==='measure'||view.flat&&!view.lobe&&view.layer!=='all')return
  view.split=!view.split;view.solo=false;view.zoom=1
- if(view.lobe||view.layer==='all')setView()
+ if(view.lobe)setView()
  else draw()
 }
 export function flipSide(){
@@ -142,7 +153,9 @@ function updateModel(){
  let width=(inner?112:181)*margin+spread*(inner?75:126)
  let height=(inner?86:150)*(narrow?1.33:1.21)+spread*(inner?69:90)
  const target=new T.Vector3()
- if(view.ocular==='cut'){
+ if(view.layer==='measure'){
+   target.set(-5,-10,0);width=120*margin;height=narrow?147:132
+ }else if(view.ocular==='cut'){
    target.set(-68,-48,32);width=36*margin;height=narrow?39:32
  }else if(view.ocular==='path'){
    target.set(-7,-20,0);width=180*margin;height=127
@@ -158,6 +171,8 @@ function updateModel(){
    const projected=Math.hypot(dim.x*Math.cos(yaw),dim.z*Math.sin(yaw))
    const vertical=Math.hypot(dim.y*Math.cos(pitch),Math.hypot(dim.x*Math.sin(yaw),dim.z*Math.cos(yaw))*Math.sin(pitch))
    width=Math.max(30,projected*1.08)*margin
+   // Leave two name columns around the model instead of covering small parcels.
+   if(view.tags&&!view.selection&&w<740)width=Math.max(width,projected*w/Math.max(125,w-2*Math.min(w*.23,99)))
    height=Math.max(26,vertical*1.15)*(narrow?1.32:1.05)
  }else if(view.name==='oblique'){
    target.set(-5,-3,0)
@@ -181,8 +196,21 @@ function updateModel(){
    if(hover||active)c.multiplyScalar(1.16)
    m.material.emissive.copy(c).multiplyScalar(hover?.15:active?.08:0)
  }
+ for(const m of volumeMeshes){
+   m.visible=view.layer==='measure'
+   if(!m.visible)continue
+   const k=key(m), active=k===view.selection
+   const {scale,position}=pose(view.group,k,m.name.slice(-1))
+   m.scale.setScalar(scale)
+   m.position.fromArray(position)
+   const c=m.material.color.set(structures[k].color)
+   if(view.selection&&!active&&k!==over)c.multiplyScalar(.43)
+   m.material.emissive.copy(c).multiplyScalar(active||over===k?.17:0)
+ }
  eyes.root.visible=eyeVisible()
  if(eyes.root.visible){
+   // Both globes and their nerves move as one intact unit when the brain is separated.
+   eyes.root.position.set(-52*spread,-18*spread,0)
    eyes.setMode(view.ocular||'whole')
    eyes.setHighlight(view.selection,over,view.mono,destination)
  }
@@ -193,13 +221,13 @@ function updateModel(){
 // Render an unlit picking buffer only after a change of camera or layers.
 const sampleW=320,sampleH=256, sample=new Uint8Array(sampleW*sampleH*4)
 const idTarget=new T.WebGLRenderTarget(sampleW,sampleH)
-const indices=Object.keys(regions)
+const indices=[...new Set([...Object.keys(regions),...structureKeys])]
 const idMaterials=Object.fromEntries(indices.map((k,i)=>[k,new T.MeshBasicMaterial({side:T.DoubleSide,color:new T.Color((i+1)/255,0,0)})]))
-function visibleMeshes(){return [...parts,...(eyes.root.visible?eyeMeshes:[])].filter(m=>m.visible)}
+function visibleMeshes(){return view.layer==='measure'?volumeMeshes:[...parts,...(eyes.root.visible?eyeMeshes:[])].filter(m=>m.visible)}
 let lastProjection
 function sampleVisible(){
  if(view.flat||drag?.moved||spread!==Number(view.split))return
- const hash=[w,h,yaw,pitch,u,view.layer,view.lobe,view.side,view.ocular,spread,view.solo&&view.selection].join('/')
+ const hash=[w,h,yaw,pitch,u,view.layer,view.lobe,view.side,view.ocular,view.group,spread,view.solo&&view.selection].join('/')
  if(hash===lastProjection)return
  lastProjection=hash
  const visible=visibleMeshes()
@@ -225,18 +253,25 @@ function nearestVisible(k,px,py){
  }
  return chosen
 }
+function flatSize(){
+ const reserve=view.lobe&&view.tags&&!view.selection&&w<740?2*Math.min(w*.20,96):0
+ return Math.min((w-reserve)/1.125,h)*.92
+}
 function surfacePoint(k) {
  if(view.flat) {
-  const coords=(parcels.views?.[staticLayer]||eyeCoords[staticLayer]||{deep,lateral,whole}[staticLayer])?.[k]
+  const coords=(parcels.views?.[staticLayer]||eyeCoords[staticLayer]||volumeViews[staticLayer]||{deep,lateral,whole,'whole-split':separated}[staticLayer])?.[k]
   if(!coords)return
-  const scale=Math.min(w/1.125,h)*.92
+  const scale=flatSize()
   return [w/2+(coords[0]/100-.5)*scale*1.125,h/2+(coords[1]/100-.5)*scale]
  }
  const side=Math.cos(yaw)>=0?1:-1
- if(ocular[k]){
+ if(view.layer==='measure'){
+   pos.fromArray(pose(view.group,k,side===1?'L':'R').anchor)
+ }else if(ocular[k]){
    if(!eyes.root.visible)return
    pos.fromArray(eyes.anchors[k])
    if(!view.ocular)pos.z*=view.name==='oblique'?-1:side
+   pos.applyMatrix4(eyes.root.matrixWorld)
  }else if(cortex[k]){
    const part=meshInfo()?.parts[k]
    if(!part)return
@@ -258,6 +293,7 @@ function labelLayout(){
  sampleVisible()
  const inner=view.layer==='inner', small=w<580
  let ids=view.solo?[view.selection]:view.lobe?[...parcels.lobes[view.lobe]]:view.ocular?[...(view.ocular==='cut'?cutKeys:pathKeys)]:inner?inside.slice(1):view.layer==='insula'&&!view.flat?['insula','cingulate','brainstem','cerebellum']:[...surface]
+ if(view.layer==='measure')ids=[...structureKeys]
  if(!view.ocular&&eyeVisible())ids.push('eye')
  if(view.selection&&!ids.includes(view.selection))ids.push(view.selection)
  if(view.selection&&(view.guide||view.lobe||view.ocular))ids=[view.selection]
@@ -278,7 +314,7 @@ function labelLayout(){
    if(view.ocular&&list.length===1)p.left=p.xy[0]<w/2
    p.top=p.xy[1]
  }
- if((small||view.lobe||view.ocular)&&list.length>1&&!(view.name==='oblique'&&!view.ocular)) {
+ if((small||view.lobe||view.ocular||view.layer==='measure')&&list.length>1&&!(view.name==='oblique'&&!view.ocular)) {
    list.sort((a,b)=>a.xy[0]-b.xy[0])
    list.forEach((p,i)=>p.left=i<Math.ceil(list.length/2))
  }
@@ -287,7 +323,7 @@ function labelLayout(){
    let last=-25
    const separation=Math.min(spacing,(h-48)/Math.max(1,group.length-1))
    for(const [i,p] of group.entries()){
-     const {k,xy:[px,py]}=p, data=regions[k]
+     const {k,xy:[px,py]}=p, data=view.layer==='measure'?structures[k]:regions[k]
      let tag=labels.querySelector('[data-region="'+k+'"]')
      if(!tag){
        tag=document.createElement('button')
@@ -297,17 +333,18 @@ function labelLayout(){
        tag.addEventListener('click',()=>onPick(k))
        labels.append(tag)
      }
-     const number=view.lobe?parcels.lobes[view.lobe].indexOf(k)+1:0
-     const compact=number&&(w<740||h<415)&&list.length>1
-     tag.classList.toggle('number',!!compact)
-     tag.textContent=compact?number:data.short||data.name
-     tag.setAttribute('aria-label',data.name)
+     const compact=view.lobe&&w<740&&list.length>1
+     tag.classList.toggle('small-part',!!compact)
+     tag.textContent=data.short||data.name
+     tag.title=data.name
+     tag.setAttribute('aria-label',data.short?data.short+' · '+data.name:data.name)
      tag.setAttribute('aria-pressed',view.selection===k)
      const t=tag.offsetWidth
-     const inset=small?7:view.ocular?Math.max(13,(w-u*(view.ocular==='cut'?39:202))/2-t-6):clamp((w-u*((inner?94:view.ocular==='cut'?29:view.lobe?meshInfo().size[0]:175)+spread*87))/2-t-24,16,Math.max(18,w*.11))
+     const inset=compact?4:small?7:view.ocular?Math.max(13,(w-u*(view.ocular==='cut'?39:202))/2-t-6):clamp((w-u*((inner?94:view.ocular==='cut'?29:view.lobe?meshInfo().size[0]:175)+spread*87))/2-t-24,16,Math.max(18,w*.11))
      const tx=left?inset:w-inset-t
      let ty=py+(i===0?-h*.105:i===group.length-1?h*.075:h*.035)
      if(small)ty=group.length===1?(py>h*.5?h-24:24):i===0?24:i===group.length-1?h-23:py
+     if(compact&&group.length>1)ty=23+i*(h-46)/(group.length-1)
      if(small&&view.name==='oblique'&&k==='occipital')ty=h*.40
      if(small&&view.ocular&&group.length===3&&i===1)ty=left?70:h-68
      if(small&&k==='occipital'&&['left','right'].includes(view.name))ty=py-68
@@ -331,6 +368,8 @@ function flatLayer(){
   return prefix+(parcels.views[prefix+'medial'][view.selection]?'medial':'split')
  }
  if(view.ocular)return view.ocular
+ if(view.layer==='measure')return 'volume-'+view.group
+ if(view.layer==='all'&&view.split)return 'whole-split'
  if(['inner','insula'].includes(view.layer))return 'deep'
  return view.layer==='outer'?'lateral':'whole'
 }
@@ -338,10 +377,10 @@ let previousRender
 function draw(){
  if(frame)cancelAnimationFrame(frame)
  frame=0
- if(!ready)return
+ if(!ready||!w||!h)return
  if(view.flat){
    const layer=flatLayer()
-   canvas.style.backgroundSize=(Math.min(w/1.125,h)*.92*1.125)+'px auto'
+   canvas.style.backgroundSize=(flatSize()*1.125)+'px auto'
    if(layer!==staticLayer){
     staticLayer=layer
     canvas.style.backgroundImage='url(./'+layer+'.webp)'
@@ -351,7 +390,7 @@ function draw(){
     img.src='./'+layer+'-map.png'
    }
  } else {
-   const state=[w,h,yaw,pitch,view.zoom,view.mono,view.split,view.selection,view.layer,view.ocular,view.lobe,view.side,view.solo,over].join('/')
+   const state=[w,h,yaw,pitch,view.zoom,view.mono,view.split,view.selection,view.layer,view.ocular,view.lobe,view.side,view.solo,view.group,over].join('/')
    if(!w||!h)return
    if(previousRender!==state||spread!==Number(view.split))updateModel()
    previousRender=state
@@ -363,12 +402,12 @@ function pick(e){
  const b=canvas.getBoundingClientRect()
  const x=e.clientX-b.left,y=e.clientY-b.top
  if(view.flat){
-   const scale=Math.min(w/1.125,h)*.92
+   const scale=flatSize()
    const a=(x-w/2)/(scale*1.125)+.5, c=(y-h/2)/scale+.5
    if(a<0||a>=1||c<0||c>=1)return
    if(!mask.width)return
    const id=mask.getContext('2d',{willReadFrequently:true}).getImageData(a*mask.width,c*mask.height,1,1).data[0]
-   return view.lobe?parcels.ids[id]:view.ocular?Object.keys(ocular)[id-1]:indices[id-1]
+   return view.layer==='measure'?structureKeys[id-1]:view.lobe?parcels.ids[id]:view.ocular?Object.keys(ocular)[id-1]:indices[id-1]
  }
  point.set(x/w*2-1,1-y/h*2)
  ray.setFromCamera(point,camera)
@@ -376,7 +415,11 @@ function pick(e){
  return hit&&key(hit.object)
 }
 function listen(){
+ // Resolve the hit before the view changes. Wait for click to change layout so
+ // the tap's synthesized click cannot land on a newly placed link.
+ let pendingPick
  canvas.addEventListener('pointerdown',e=>{
+   pendingPick=null
    canvas.setPointerCapture(e.pointerId)
    pointers.set(e.pointerId,e)
    drag={x:e.clientX,y:e.clientY,moved:pointers.size>1}
@@ -396,7 +439,7 @@ function listen(){
    const dist=pointers.size===2?gap():0
    pointers.set(e.pointerId,e)
    if(!drag)return
-   if(Math.hypot(e.clientX-drag.x,e.clientY-drag.y)>6)drag.moved=true
+   if(Math.hypot(e.clientX-drag.x,e.clientY-drag.y)>(e.pointerType==='touch'?10:6))drag.moved=true
    if(!drag.moved||view.flat)return
    if(dist)zoom(gap()/dist)
    else orbit((e.clientX-prev.clientX)*.009,(e.clientY-prev.clientY)*.009)
@@ -405,8 +448,13 @@ function listen(){
  canvas.addEventListener('pointercancel',e=>{pointers.delete(e.pointerId);drag=null;redraw()})
  canvas.addEventListener('pointerup',e=>{
    pointers.delete(e.pointerId)
-   if(drag&&!drag.moved){const k=pick(e); if(k)onPick(k)}
+   pendingPick=drag&&!drag.moved?pick(e):null
    if(!pointers.size){drag=null;redraw();onChange()}
+ })
+ canvas.addEventListener('click',()=>{
+   const k=pendingPick
+   pendingPick=null
+   if(k)onPick(k)
  })
  canvas.addEventListener('wheel',e=>{
    if(view.flat||e.ctrlKey)return
@@ -449,7 +497,14 @@ export async function start(pickFn,changed){
    for(const [x,y,z,power,col] of [[-3,6,4,2,0xfff4e8],[2,2,-3,2.15,0xdaefff],[3,1,4,.75,0xdceeff],[-4,1,-3,1.12,0xffffff]]){
     const l=new T.DirectionalLight(col,power);l.position.set(x,y,z);world.add(l)
    }
-   const [{scene:object},membership]=await Promise.all([new GLTFLoader().loadAsync('./brain.glb'),fetch('./parcels.bin').then(r=>r.arrayBuffer()).then(b=>new Uint8Array(b))])
+   const [{scene:object},membership,{scene:volumeObject}]=await Promise.all([new GLTFLoader().loadAsync('./brain.glb'),fetch('./parcels.bin').then(r=>r.arrayBuffer()).then(b=>new Uint8Array(b)),new GLTFLoader().loadAsync('./volumes.glb')])
+   volumeObject.traverse(m=>{
+     if(!m.isMesh)return
+     m.material=m.shaded=new T.MeshStandardMaterial({vertexColors:true,side:T.DoubleSide,roughness:.62})
+     m.visible=false
+     volumeMeshes.push(m)
+   })
+   world.add(volumeObject)
    eyes=createEyes()
    world.add(eyes.root)
    for(const m of eyes.root.children){m.shaded=m.material;eyeMeshes.push(m)}

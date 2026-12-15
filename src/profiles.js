@@ -25,7 +25,7 @@ export const profileStudy = {
   source: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC4585501/',
   method: 'Araştırmacılar Viyana’da 94 kişiyi aynı 3 teslalık MR cihazıyla inceledi. Trans katılımcıların görüntüleri cinsiyet uyum sürecindeki hormon tedavisinden önce alındı.',
   terms: 'Cis, kişinin cinsiyet kimliğinin doğumda atanan cinsiyetle örtüştüğünü, trans ise farklı olduğunu anlatır. Burada bir araştırma grubu seçiyorsun.',
-  limits: 'Dört seçim de aynı eğitim modelini gösterir. Grup ortalamalarından bir kişinin beyin şekli, kimliği, zekâsı veya yetenekleri çıkarılamaz.',
+  limits: 'Dört grup aynı anatomik şablonu kullanır. Hacim görünümünde beş yapının boyutu ölçümlere göre değişir. Grup ortalamalarından bir kişinin beyin şekli, kimliği, zekâsı veya yetenekleri çıkarılamaz.',
   network: 'Araştırmacılar MR verisinden 89 bölge arasında olası lif yollarını modelledi. Yerel ağ verimliliği, bu modeldeki bağlantı yollarının uzunluğuyla ilgili bir ölçüdür. Zihinsel beceriyi ya da sinir iletim hızını ölçmez. Sonuçlar kullanılan yönteme duyarlıdır.',
   review: 'ENIGMA araştırması 803 kişinin MR görüntülerini inceledi. Bulgular bölgeye ve ölçüme göre değişti. Gruplar arasında korteks kalınlığı açısından anlamlı fark saptanmadı.',
   reviewSource: 'https://pubmed.ncbi.nlm.nih.gov/34030966/'

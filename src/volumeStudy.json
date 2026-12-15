@@ -1,0 +1,54 @@
+{
+  "cw": {
+    "n": 70,
+    "caudate_L": 3.9,
+    "caudate_R": 3.957,
+    "putamen_L": 4.986,
+    "putamen_R": 4.843,
+    "hippocampus_L": 4.086,
+    "hippocampus_R": 4.186,
+    "amygdala_L": 1.743,
+    "amygdala_R": 1.843,
+    "thalamus_L": 6.843,
+    "thalamus_R": 6.743
+  },
+  "cm": {
+    "n": 70,
+    "caudate_L": 4.2,
+    "caudate_R": 4.2,
+    "putamen_L": 5.414,
+    "putamen_R": 5.257,
+    "hippocampus_L": 4.257,
+    "hippocampus_R": 4.357,
+    "amygdala_L": 1.943,
+    "amygdala_R": 2.043,
+    "thalamus_L": 7.329,
+    "thalamus_R": 7.329
+  },
+  "tw": {
+    "n": 27,
+    "caudate_L": 4.0,
+    "caudate_R": 4.1,
+    "putamen_L": 5.6,
+    "putamen_R": 5.5,
+    "hippocampus_L": 4.4,
+    "hippocampus_R": 4.6,
+    "amygdala_L": 1.9,
+    "amygdala_R": 2.0,
+    "thalamus_L": 7.5,
+    "thalamus_R": 7.3
+  },
+  "tm": {
+    "n": 40,
+    "caudate_L": 3.8,
+    "caudate_R": 3.9,
+    "putamen_L": 5.0,
+    "putamen_R": 4.9,
+    "hippocampus_L": 4.0,
+    "hippocampus_R": 4.1,
+    "amygdala_L": 1.7,
+    "amygdala_R": 1.8,
+    "thalamus_L": 6.8,
+    "thalamus_R": 6.8
+  }
+}

@@ -4,8 +4,10 @@ import {ico} from './icons.js'
 import {surface,inside,routes,restore,grade} from './atlas.js'
 import {ocular,cutKeys,pathKeys,journey as tour,challenges} from './discovery.js'
 import {areas as regions,parcels,cortex,library,units,anchorFor,teachingNote,search} from './library.js'
-import {start,view,draw,zoom,fit,highlight,setView,separate,flipSide,trace} from './brain.js'
+import {start,view,draw,zoom,fit,highlight,setView,separate,flipSide,trace,inspectVolumes} from './brain.js'
 import {profiles,profileStudy as study} from './profiles.js'
+import {initPicker,updatePicker,measurements} from './groupUI.js'
+import {structures,studyLink,volumeGroup,pair} from './volumes.js'
 import {mountLab} from './lab.js'
 import {routeArt} from './routeArt.js'
 
@@ -17,7 +19,7 @@ atlas.after(labStage)
 const titles=['3B Atlas','Dersler','Sinir yolları','Laboratuvar']
 const menuIcons=['Box','BookOpen','Route','FlaskConical']
 const levelNames=['Keşif','Temel','Tıp'],levelKeys=['simple','explain','clinical']
-const views={oblique:'Genel',cut:'Göz kesiti',path:'Alttan',lobe:'Odak',left:'Sol yan',right:'Sağ yan',top:'Üstten',front:'Önden',back:'Arkadan',free:'Serbest'}
+const views={measure:'Hacimler',oblique:'Genel',cut:'Göz kesiti',path:'Alttan',lobe:'Odak',left:'Sol yan',right:'Sağ yan',top:'Üstten',front:'Önden',back:'Arkadan',free:'Serbest'}
 const labels={all:'Tüm beyin',outer:'Dış bölgeler',inner:'İç yapılar',insula:'İnsula ve orta hat'}
 const url='https://github.com/kaansavukduran/neuroanatomy'
 let messageTimeout,challenge=false,readAlong=false
@@ -91,17 +93,20 @@ function header(){
 }
 function toolbar(){
  const expanded=document.body.classList.contains('expanded')
- const custom=view.lobe||view.ocular
+ const measuring=view.layer==='measure'
+ const custom=view.lobe||view.ocular||measuring
+ updatePicker(profile,view,regions)
  const camera=views[view.name]||'Bakış'
- $('atlasbar').innerHTML=(custom?btn(ico('ChevronLeft',18)+'<span>Tüm beyin</span>','whole','selectBtn'):btn(ico('Brain',21)+'<span>'+(profile?profile.name:'İnsan beyni')+'</span>'+ico('ChevronDown',16),'profiles','selectBtn','title="Ortak atlas ve dört araştırma grubu"'))+
+ $('atlasbar').innerHTML=(custom?btn(ico('ChevronLeft',18)+'<span>Tüm beyin</span>','whole','selectBtn'):btn(ico('Users',19)+'<span>Gruplar</span>'+ico('Info',15),'profiles','selectBtn','title="Ortak atlas ve dört araştırma grubu"'))+
  '<div>'+btn(ico('Layers')+'<span>Katmanlar</span>'+ico('ChevronDown',15),'layers','selectBtn','aria-label="Katmanlar"')+btn(ico('Tags')+'<span>Etiketler</span>','tags','selectBtn','aria-label="Etiketler" '+pressed(view.tags))+iconButton(expanded?'Daralt':'Genişlet',expanded?'Minimize':'Maximize','expand')+'</div>'
  const split=btn(ico('Layers2')+(view.split?'Birleştir':'Ayır'),'split','dockbtn',pressed(view.split))
- const tools=view.flat?(view.lobe?btn('Dış yüz','view:left','dockbtn')+btn('İç yüz','view:right','dockbtn')+split:btn('3B tekrar dene','reload','dockbtn')):
+ const tools=view.flat?(view.lobe?btn('Dış yüz','view:left','dockbtn')+btn('İç yüz','view:right','dockbtn')+split:(view.layer==='all'&&!view.ocular?split:'')+btn('3B tekrar dene','reload','dockbtn')):
  btn(ico('Box')+camera+ico('ChevronDown',15),'camera','dockbtn')+'<i></i>'+
  iconButton('Uzaklaştır','Minus','minus')+iconButton('Yakınlaştır','Plus','plus')+iconButton('Görünümü sıfırla','RotateCcw','reset')+
- (view.ocular?'':'<i></i>'+split)
+ (view.ocular||measuring?'':'<i></i>'+split)
  $('tools').innerHTML='<div class="dock">'+tools+'</div>'
- $('hint').innerHTML=view.flat?(view.lobe?'Sabit görünüm · Sol yarımküre':'Sabit görünüm · Bir bölge seç'):view.split?'Şematik ayrım · Gerçekte bölgeler bitişiktir':view.solo?'Tek bölge · Tümünü görmek için görünümü sıfırla':view.layer!=='all'?labels[view.layer]+' · '+btn('Tüm beyni göster','layer:all','link'):view.lobe?btn(ico('RefreshCw',15)+(view.side==='L'?'Sol':'Sağ')+' yarımküre · Değiştir','side','link'):view.ocular==='path'?'<span class="key leftKey">Sol yarımküreye</span><span class="key rightKey">Sağ yarımküreye</span>':view.ocular==='cut'?'Sol göz · Şematik kesit':ico('Orbit',16)+' Sürükle ve döndür <em></em> '+ico('Pointer',15)+' Bir bölgeye dokun'
+ const lobeTitle=view.lobe&&!view.selection?regions[view.lobe].name+' · '+parcels.lobes[view.lobe].length+' alt bölge':''
+ $('hint').innerHTML=lobeTitle&&(view.split||view.flat)?lobeTitle+(view.flat?' · Sol yarımküre':' · Şematik ayrım'):measuring?'Ortak şablon · Gruba göre ölçeklenen hacimler':view.flat?(view.lobe?'Sabit görünüm · Sol yarımküre':'Sabit görünüm · Bir bölge seç'):view.split?'Şematik ayrım · Gerçekte bölgeler bitişiktir':view.solo?'Tek bölge · Tümünü görmek için görünümü sıfırla':view.layer!=='all'?labels[view.layer]+' · '+btn('Tüm beyni göster','layer:all','link'):view.lobe?(lobeTitle?lobeTitle+' · ':'')+btn(ico('RefreshCw',15)+(view.side==='L'?'Sol':'Sağ')+' yarımküre · Değiştir','side','link'):view.ocular==='path'?'<span class="key leftKey">Sol yarımküreye</span><span class="key rightKey">Sağ yarımküreye</span>':view.ocular==='cut'?'Sol göz · Şematik kesit':ico('Orbit',16)+' Sürükle ve döndür <em></em> '+ico('Pointer',15)+' Bir bölgeye dokun'
 }
 function areaLink(id,body,cls='row',attr=''){
  return '<a href="#atlas/'+id+'" data-action="area:'+id+'" class="'+cls+'" '+attr+'>'+body+'</a>'
@@ -154,7 +159,14 @@ function crumbs(id){
 }
 function studyCard(id){
  if(!profile||ocular[id])return ''
- return '<div class="study"><h3>'+profile.name+' grubu</h3><p>'+(profile.regional[id]||'Bu yapı için uygulamada bölgesel ölçüm bulunmuyor.')+'</p><p>'+profile.summary+'</p>'+btn('Ölçümleri yorumla','profiles','link')+'</div>'
+ if(structures[id]||id==='striatum'){
+  const parts=id==='striatum'?['caudate','putamen']:[id]
+  return '<div class="study"><h3>'+profile.name+' · Ortalama hacim</h3>'+parts.map(k=>{
+    const [l,r]=pair(profile.id,k)
+    return '<p>'+structures[k].name+' · Sol '+l+' mL, sağ '+r+' mL</p>'
+  }).join('')+btn('Hacimleri karşılaştır','volumes','link')+'</div>'
+ }
+ return '<div class="study"><h3>'+profile.name+' · Hahn araştırması</h3><p>'+(profile.regional[id]||'Bu yapı için uygulamada bölgesel ölçüm bulunmuyor.')+'</p><p>'+profile.summary+'</p>'+btn('Ölçümleri yorumla','profiles','link')+'</div>'
 }
 function fieldControls(){
  return '<section class="field"><h2>Top nerede?</h2><div class="choice">'+btn('Solda','field:-1','',pressed(false))+btn('Sağda','field:1','',pressed(false))+'</div><p id="fieldResult" role="status">Karşıya bakarken topu gördüğün tarafı seç. İki gözden gelen yolları izle.</p></section>'
@@ -241,8 +253,8 @@ function render(keep=false){
  if(mode===3){document.title='Laboratuvar · Nöroanatomi';mountLab(panel,labStage,id=>{act('lesson:'+id);mobileFocus()})}
  else{
   labStage.replaceChildren()
-  panel.innerHTML=mode===0?(selected?detail(selected):challenge?practice():showTour()):mode===1?(lesson?lessonPage():libraryPage()):pathways()
-  document.title=(selected?regions[selected].name:lesson?lesson.title:titles[mode])+' · Nöroanatomi'
+  panel.innerHTML=view.layer==='measure'?measurements(profile,view.selection):mode===0?(selected?detail(selected):challenge?practice():showTour()):mode===1?(lesson?lessonPage():libraryPage()):pathways()
+  document.title=(view.layer==='measure'?profile.name+' · Hacimler':selected?regions[selected].name:lesson?lesson.title:titles[mode])+' · Nöroanatomi'
   toolbar();draw()
  }
  panel.scrollTop=y
@@ -268,7 +280,8 @@ function mobileFocus(){
  if(!matchMedia('(max-width:960px)').matches||dlg.open)return
  const y=panel.getBoundingClientRect().top+scrollY
  if(mode===3){scrollTo(0,0);return}
- const visibleHeight=(mode===0||mode===1&&lesson||routeIndex>=0)?Math.min(atlas.offsetHeight,Math.max(295,innerHeight-320)):Math.min(innerHeight*.34,240)
+ const fullAtlas=mode===0&&(view.lobe||view.layer==='measure'||(profile&&!step&&!challenge))
+ const visibleHeight=fullAtlas?Math.min(atlas.offsetHeight,Math.max(390,innerHeight-76)):(mode===0||mode===1&&lesson||routeIndex>=0)?Math.min(atlas.offsetHeight,Math.max(295,innerHeight-320)):Math.min(innerHeight*.34,240)
  scrollTo({top:Math.max(0,y-visibleHeight),behavior:'instant'})
 }
 function quizAttempt(k){
@@ -283,6 +296,10 @@ function quizAttempt(k){
  render();mobileFocus();speak()
 }
 function pick(k,fromHistory=false){
+ if(!fromHistory&&view.layer==='measure'&&Object.hasOwn(structures,k)){
+   document.body.classList.remove('expanded')
+   view.selection=k;render();mobileFocus();return
+ }
  if(!Object.hasOwn(regions,k))return
  document.body.classList.remove('expanded')
  if(!fromHistory&&mode===0&&!selected&&attempt!=='win'&&(challenge||step===tour.length-2)){
@@ -342,21 +359,46 @@ function searchBox(){
  $('query').addEventListener('input',update);update();$('query').focus()
 }
 function chooseProfile(){
- modal('İnsan beyni','<p>'+study.method+'</p><p>'+study.limits+'</p><p>'+study.terms+'</p>'+row('Ortak atlas','profile:all','Brain','Grup seçmeden incele',!profile)+
- profiles.map(p=>row(p.name,'profile:'+p.id,'Users',p.summary,p===profile)).join('')+
- '<h3>Ölçüm nasıl okunur?</h3><p>'+'Kafa içi hacim gri madde, beyaz madde ve beyin omurilik sıvısını kapsar. ± işaretinden sonraki sayı standart sapmadır.'+'</p><p>'+study.network+'</p><p>'+study.review+'</p>'+
- webLink(study.source,study.title)+webLink(study.reviewSource,'ENIGMA · 803 katılımcı')+'<p class="muted">Seçim yalnızca bu oturumda geçerlidir.</p>')
+ modal('Araştırma grupları','<p>Bir araştırma grubu seç. Aynı atlası kullanarak beş yapının ölçülen ortalama hacimlerini karşılaştırabilirsin.</p>'+
+ row('Genel atlas','profile:all','Brain','Ölçüm katmanını kapat',!profile)+
+ profiles.map(p=>row(p.name,'profile:'+p.id,'Users',volumeGroup(p.id).n+' kişi',p===profile)).join('')+
+ '<h3>Bu modeller ne gösteriyor?</h3><p>Stockholm’de 207 yetişkinin MR görüntülerinden beş yapının sağ ve sol hacimleri ölçüldü. Ortak atlasın bu yapıları, seçilen ortalama hacimle eşleşecek şekilde ölçeklenir. Çalışma dört ayrı ortalama beyin yüzeyi sağlamıyor.</p>'+
+ '<p>'+study.terms+'</p><p>Cis kadın ve cis erkek grupları için 40 ve 30 kişilik iki alt grubun ortalamaları kişi sayılarıyla ağırlıklandırıldı. Trans katılımcıların görüntüleri hormon tedavisi ve ameliyat öncesinde alındı. Değerler yaklaşık ve yaş veya kafa hacmi için düzeltilmemiştir.</p>'+
+ '<p>'+study.limits+'</p>'+webLink(studyLink,'Manzouri ve Savic · Tablo 4')+
+ '<details><summary>Diğer çalışma · Bağlantılar</summary><p>'+study.method+'</p><p>'+study.network+'</p>'+
+ '<p>Kafa içi hacme beyin omurilik sıvısı da dahildir. ± işaretinden sonraki sayı standart sapmadır.</p>'+
+ profiles.map(p=>'<p>'+p.name+' · '+p.summary+'</p>').join('')+webLink(study.source,study.title)+'</details>'+
+ '<p>'+study.review+'</p>'+webLink(study.reviewSource,'ENIGMA · 803 katılımcı')+
+ '<p class="muted">Seçim yalnızca bu oturumda kalır.</p>')
+}
+function openMeasures(){
+ const current=selected
+ navigate(0)
+ inspectVolumes()
+ if(structures[current])view.selection=current
+ render();mobileFocus()
+}
+function setProfile(id){
+ const comparing=view.layer==='measure'
+ profile=profiles.find(p=>p.id===id)||null
+ view.group=profile?.id||null
+ if(comparing&&!profile){view.layer='all';view.selection=null;navigate(0);mobileFocus();return}
+ if(profile&&!comparing&&mode===0&&!selected&&!step&&!challenge&&!view.split&&view.layer==='all'){
+  openMeasures();return
+ }
+ if(mode===0&&(selected||comparing))render(true)
+ else {toolbar();draw()}
 }
 function layerMenu(){
- modal('Katmanlar',row('Göz kesiti','area:eye','Eye','',view.ocular==='cut')+row('Görme yolu','area:optic','Route','',view.ocular==='path')+Object.entries(labels).filter(([k])=>!view.flat||['all','inner'].includes(k)).map(([key,text])=>row(text,'layer:'+key,'Layers','',!view.ocular&&!view.lobe&&key===view.layer)).join('')+
- (view.flat?'':row('Tek doku rengi','mono','Palette','Bölgelerin renk kodunu kapat',view.mono)+(view.selection&&!view.ocular?row('Yalnız '+regions[view.selection].name,'solo','Focus','',view.solo):''))+
+ modal('Katmanlar',(profile?row('Ölçülen iç yapılar','volumes','Brain',profile.name,view.layer==='measure'):'')+row('Göz kesiti','area:eye','Eye','',view.ocular==='cut')+row('Görme yolu','area:optic','Route','',view.ocular==='path')+Object.entries(labels).filter(([k])=>!view.flat||['all','inner'].includes(k)).map(([key,text])=>row(text,'layer:'+key,'Layers','',!view.ocular&&!view.lobe&&key===view.layer)).join('')+
+ (view.flat||view.layer==='measure'?'':row('Tek doku rengi','mono','Palette','Bölgelerin renk kodunu kapat',view.mono)+(view.selection&&!view.ocular?row('Yalnız '+regions[view.selection].name,'solo','Focus','',view.solo):''))+
  '<p class="muted">Sınırlar öğretim için sadeleştirildi. Ayrılmış görünümde dokuların birbirine uzaklığı temsili.</p>')
 }
 function settings(){
  modal('Ayarlar','<h3>Anlatım düzeyi</h3>'+choice(levelNames,level,'level')+'<h3>Dinleme hızı</h3>'+choice(['0,8×','1×','1,2×'],[.8,1,1.2].indexOf(rate),'rate')+
  '<p class="muted">Keşif ve soru sesleri yapay sesle hazırlandı. Diğer düzeylerde cihazdaki Türkçe ses kullanılır.</p>'+
  row('Kullanım ve kısayollar','help','CircleHelp')+row('Kaynaklar ve lisanslar','credits','BookMarked')+row('Uygulamayı indir','downloads','Download')+
- '<h3>Bu cihazda</h3><p>'+done.length+' / '+library.length+' ders tamamlandı. İlerleme ve anlatım tercihleri bu tarayıcıda saklanır.</p>'+btn('İlerlemeyi sıfırla','erase','link')+'<p class="muted">Nöroanatomi 0.2.0 · Eğitim amaçlıdır.</p>','settings')
+ '<h3>Bu cihazda</h3><p>'+done.length+' / '+library.length+' ders tamamlandı. İlerleme ve anlatım tercihleri bu tarayıcıda saklanır.</p>'+btn('İlerlemeyi sıfırla','erase','link')+'<p class="muted">Nöroanatomi 0.2.1 · Eğitim amaçlıdır.</p>','settings')
 }
 function credits(){
  modal('Kaynaklar ve lisanslar','<p>Model, The General Hospital Corporation (MGH) lisanslı FreeSurfer fsaverage yüzeylerinden türetildi. Desikan–Killiany bölgeleri gruplandı. Renkler ve ayrılmış görünüm öğretim amaçlıdır.</p><p>Klinik ölçüm veya tanı için kullanılmaz. İnce yapılar ve beyincik yaprakları sadeleştirildi. Tek bir ortak şablon kullanılır.</p>'+
@@ -367,10 +409,10 @@ function credits(){
  '<p>İçerik bağımsız tıp eğitmeni incelemesinden geçmedi. Her dersin kendi kaynak listesi var.</p>'+referenceLinks()+webLink(url+'/blob/main/CREDITS.md','Tüm katkılar ve kaynak kodu'))
 }
 function downloads(){
- const base=url+'/releases/download/v0.2.0/Neuroanatomy-0.2.0-'
- modal('Uygulamayı indir','<p>0.2.0 · Türkçe dersler, sesler ve 3B atlas paketlere dahildir.</p>'+
+ const base=url+'/releases/download/v0.2.1/Neuroanatomy-0.2.1-'
+ modal('Uygulamayı indir','<p>0.2.1 · Türkçe dersler, sesler ve 3B atlas paketlere dahildir.</p>'+
  [['Monitor','Windows · x64','Windows-x64-portable.zip','ZIP dosyasını ayıkla ve Neuroanatomy.exe dosyasını aç.'],['Laptop','Linux · x64','Linux-x86_64.AppImage','Özellikler bölümünde çalıştırma izni ver ve dosyayı aç.'],['Smartphone','Android','Android.apk','APK dosyasını aç ve uygulama kimliğini kontrol edip yükle.']].map(([i,t,f,d])=>'<a class="row" href="'+base+f+'" rel="noopener" target="_blank">'+ico(i)+'<span>'+t+'<small>'+d+'</small></span>'+ico('Download')+'</a>').join('')+
- '<h3>Telefon ve tablet</h3><p>Tarayıcıda açabilir, iPhone’da Safari paylaşım menüsünden Ana Ekrana Ekle seçeneğini kullanabilirsin.</p>'+webLink(url+'/releases/tag/v0.2.0','Sürüm ve doğrulama bilgileri'))
+ '<h3>Telefon ve tablet</h3><p>Tarayıcıda açabilir, iPhone’da Safari paylaşım menüsünden Ana Ekrana Ekle seçeneğini kullanabilirsin.</p>'+webLink(url+'/releases/tag/v0.2.1','Sürüm ve doğrulama bilgileri'))
 }
 function act(cmd){
  const [a,v]=cmd.split(':'),i=Number(v),prior=dialogKind
@@ -411,11 +453,10 @@ function act(cmd){
   answer=i;done=grade(done,lesson,i);save('done',JSON.stringify(done));render(true);return
  case 'route':clearLocation();challenge=false;mode=2;selected=returnPage=lesson=null;step=0;routeIndex=i;focusStep();render();return
  case 'profiles':chooseProfile();return
- case 'profile':
-  profile=profiles.find(p=>p.id===v)||null
-  if(profile){const target=selected||view.selection||'frontal';if(mode===0&&!selected){step=0;challenge=false}pick(target);panel.querySelector('.study')?.scrollIntoView({block:'nearest'})}
-  else render()
-  return
+ case 'profile':setProfile(v);return
+ case 'volumes':if(profile)openMeasures();return
+ case 'sample':pick(v);return
+ case 'anatomy':navigate(0);pick(v);return
  case 'layers':layerMenu();return
  case 'group':modal('Beyin bölgeleri',row('Dış bölgeler','layer:outer','Brain','Dört lob, beyincik ve beyin sapı',section==='outer')+row('İç yapılar','layer:inner','Layers','İnsula, çekirdekler ve orta hat',section==='inner'));return
  case 'layer':
@@ -438,11 +479,11 @@ function act(cmd){
  case 'side':flipSide();break
  case 'plus':zoom(1.18);break
  case 'minus':zoom(1/1.18);break
- case 'reset':fit();focusStep();render(true);return
+ case 'reset':fit();if(view.layer!=='measure')focusStep();render(true);return
  case 'split':separate();if(selected&&view.lobe)render(true);else toolbar();return
  case 'tags':view.tags=!view.tags;break
  case 'mono':if(!view.flat)view.mono=!view.mono;break
- case 'solo':if(view.selection&&!view.flat&&!view.ocular){view.solo=!view.solo;view.split=false;setView();render(true)}return
+ case 'solo':if(view.layer!=='measure'&&view.selection&&!view.flat&&!view.ocular){view.solo=!view.solo;view.split=false;setView();render(true)}return
  case 'expand':document.body.classList.toggle('expanded');break
  case 'speak':
   if(mode===0&&!selected)readAlong=!speaking
@@ -455,7 +496,7 @@ function act(cmd){
   return
  case 'rate':rate=[.8,1,1.2][i];save('rate',rate);settings();return
  case 'help':
-  modal('Atlası kullan','<p>Sesli keşifte Dinle’ye dokun. Sonraki adıma geçtiğinde yeni metin okunur. Durdur ile sesi kesebilirsin.</p><p>Göze dokunarak kesiti aç. Yolu izle ile sağ ya da sol görme alanını seç. Bir loba dokunursan renkli alt bölgeler açılır. Ayır düğmesi onları birbirinden uzaklaştırır.</p><p>Bir bölgeyi seç veya bölge listesini kullan. Modeli sürükleyerek döndür. İki parmakla ya da artı ve eksi düğmeleriyle yakınlaştır.</p><p>“Katmanlar” ile derindeki yapıları göster. “Ayır” parçaları şematik olarak uzaklaştırır. Başlangıca dönmek için Nöroanatomi adına dokun.</p><p>Klavyeyle modele odaklandığında ok tuşlarıyla döndür. E ile ayır, L ile etiketleri, C ile renkleri ve I ile tek bölgeyi açıp kapat. R ile görünümü sıfırla. Escape ile çık.</p>'+btn('Ayarlar','settings'));return
+  modal('Atlası kullan','<p>Sesli keşifte Dinle’ye dokun. Sonraki adıma geçtiğinde yeni metin okunur. Durdur ile sesi kesebilirsin.</p><p>Göze dokunarak kesiti aç. Yolu izle ile sağ ya da sol görme alanını seç. Bir loba dokunursan renkli alt bölgeler açılır. Ayır düğmesi onları birbirinden uzaklaştırır. Bir parçaya veya etiketine dokununca modelin altında adı ve görevi görünür. Lobun adına dokunarak diğer parçalara dönebilirsin.</p><p>Bir bölgeyi seç veya bölge listesini kullan. Modeli sürükleyerek döndür. İki parmakla ya da artı ve eksi düğmeleriyle yakınlaştır.</p><p>“Katmanlar” ile derindeki yapıları göster. “Ayır” parçaları şematik olarak uzaklaştırır. Tüm beyin görünümünde iki göz ve sinirleri birlikte ayrılır. Başlangıca dönmek için Nöroanatomi adına dokun.</p><p>Ana ekranda Kadın, Erkek, Trans kadın veya Trans erkek seçeneklerinden birine dokun ve bir yapı seç. Grubu değiştirerek ortalama hacimleri karşılaştır. Tüm beyin düğmesi grubu korur. Genel düğmesi ölçümü kapatır.</p><p>Klavyeyle modele odaklandığında ok tuşlarıyla döndür. E ile ayır, L ile etiketleri, C ile renkleri ve I ile tek bölgeyi açıp kapat. R ile görünümü sıfırla. Escape ile çık.</p>'+btn('Ayarlar','settings'));return
  case 'downloads':downloads();return
  case 'settings':settings();return
  case 'credits':credits();return
@@ -496,6 +537,7 @@ document.addEventListener('keydown',e=>{
  if(e.ctrlKey||e.altKey||e.metaKey||mode===3||e.target.matches('input,select,textarea'))return
  if(e.key==='Escape'){
    if(document.body.classList.contains('expanded'))act('expand')
+   else if(view.layer==='measure')act('whole')
    else if(selected||lesson||challenge||routeIndex>=0)act('back')
    return
  }
@@ -506,6 +548,7 @@ dlg.addEventListener('click',e=>{
  if(e.target===dlg){const b=dlg.getBoundingClientRect();if(e.clientX<b.left||e.clientX>b.right||e.clientY<b.top||e.clientY>b.bottom)dlg.close()}
 })
 document.addEventListener('visibilitychange',()=>{if(document.hidden)stop()})
+initPicker(setProfile)
 render()
 restoreLocation(history.state)
 start(pick,toolbar)

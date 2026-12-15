@@ -1,4 +1,6 @@
-"""Regenerate whole.webp, whole-map.png and whole.json in the current directory.
+"""Regenerate whole and whole-split WebPs, PNG pick maps and label JSON files.
+
+All six assets are written to the current directory.
 
 Run npm ci in the app. Install numpy, scipy, Pillow and playwright in a Python
 environment, then install the Playwright Chromium browser with
@@ -34,7 +36,16 @@ export async function capture() {
   renderer.setPixelRatio(1)
   renderer.setSize(w,h,false)
   view.tags=false
+  stopSignals()
+  return [captureLayer(false),captureLayer(true)]
+}
+
+function captureLayer(split) {
+  const width=1080, height=960
+  view.split=split
+  previousRender=null
   setView('oblique')
+  if(spread!==Number(split)||!eyes.root.visible)throw new Error('Unexpected eye or spread state')
   const visible=visibleMeshes()
   const bounds=new T.Box3(), v=new T.Vector3(), transform=new T.Matrix4()
   for(const m of visible){
@@ -52,8 +63,12 @@ export async function capture() {
   camera.updateProjectionMatrix()
   renderer.render(world,camera)
   const image=canvas.toDataURL('image/png')
-  const eye=new T.Vector3().fromArray(eyes.anchors.eye).project(camera)
-  const eyeXY=[(eye.x+1)*width/2,(1-eye.y)*height/2]
+  const eyeXY=[1,-1].map(side=>{
+    const eye=new T.Vector3().fromArray(eyes.anchors.eye)
+    eye.z*=side
+    eye.applyMatrix4(eyes.root.matrixWorld).project(camera)
+    return [(eye.x+1)*width/2,(1-eye.y)*height/2]
+  })
   // The WebGL target is linear with no multisampling. Never gamma-correct IDs.
   const target=new T.WebGLRenderTarget(width,height)
   const bytes=new Uint8Array(width*height*4)
@@ -74,7 +89,7 @@ export async function capture() {
     raw.data[i+3]=255
   }
   ctx.putImageData(raw,0,0)
-  return {image, map:map.toDataURL('image/png'), indices, eyeXY, yaw, pitch}
+  return {image, map:map.toDataURL('image/png'), indices, eyeXY, yaw, pitch, split}
 }
 """
 SERVER = """
@@ -102,8 +117,12 @@ def capture(project):
             project / "node_modules", target_is_directory=True
         )
         (folder / "public").mkdir()
-        for name in ("brain.glb", "parcels.bin"):
+        for name in ("brain.glb", "volumes.glb", "parcels.bin"):
             shutil.copyfile(project / "public" / name, folder / "public" / name)
+        for layer in ("whole", "whole-split"):
+            coords = folder / "src" / (layer + ".json")
+            if not coords.exists():
+                coords.write_text("{}")
         with (folder / "src/brain.js").open("a", encoding="utf-8") as fp:
             fp.write(CAPTURE)
         (folder / "serve.mjs").write_text(SERVER)
@@ -140,12 +159,17 @@ def decode(url):
 
 
 def save(result):
+    layer = "whole-split" if result["split"] else "whole"
     ids = result["indices"]
+    assert np.allclose([result["yaw"], result["pitch"]], [-0.74, -0.07])
+    print(layer)
     print("Yaw and pitch", result["yaw"], result["pitch"])
     mask = decode(result["map"]).getchannel("R")
     image = decode(result["image"]).resize(mask.size, Image.Resampling.LANCZOS)
     assert mask.size == (1080, 960)
     labels = np.array(mask)
+    assert labels.max() <= len(ids)
+    assert not labels[[0, -1], :].any() and not labels[:, [0, -1]].any()
     assert np.mean((np.array(image.getchannel("A")) > 127) == (labels != 0)) > 0.995
     width, height = mask.size
     positions = {}
@@ -155,8 +179,9 @@ def save(result):
         key = ids[code - 1]
         dist = distance_transform_edt(labels == code)
         if key == "eye":
-            x, y = map(int, result["eyeXY"])
-            assert dist[y, x] > 16
+            for x, y in result["eyeXY"]:
+                assert dist[int(y), int(x)] > 16, "Occluded eye"
+            x, y = map(int, result["eyeXY"][1])
         else:
             y, x = np.unravel_index(dist.argmax(), dist.shape)
         if dist[y, x] < 4:
@@ -174,10 +199,13 @@ def save(result):
         "brainstem",
         "eye",
     } <= positions.keys()
-    image.save("whole.webp", quality=95, method=6)
-    mask.save("whole-map.png", optimize=True)
-    Path("whole.json").write_text(json.dumps(positions, indent=2) + "\n")
+    image.save(layer + ".webp", quality=95, method=6)
+    mask.save(layer + "-map.png", optimize=True)
+    Path(layer + ".json").write_text(json.dumps(positions, indent=2) + "\n")
 
 
 if __name__ == "__main__":
-    save(capture(Path(sys.argv[1]).resolve()))
+    whole, split = capture(Path(sys.argv[1]).resolve())
+    assert whole["indices"] == split["indices"] and whole["map"] != split["map"]
+    save(whole)
+    save(split)

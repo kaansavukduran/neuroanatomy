@@ -209,3 +209,10 @@ and Desikan-Killiany aparc annotations. Labels were transferred to the
 simplified mesh, grouped by lobe, smoothed at boundaries and rendered.
 The separated views move regions apart for illustration. The modified
 data are unsuitable for clinical use or individual measurements.
+
+ADDITIONAL MODIFICATION NOTICE
+The ten surfaces in volumes.glb were separately extracted, smoothed,
+simplified and shaded from the fsaverage aseg segmentation. The volume
+views scale template shapes to match published regional means. The
+whole-brain and volume WebPs and selection masks are modified educational
+renders, not participant scans or clinical measurements.

@@ -1,10 +1,13 @@
 """Produce a compact derivative of fsaverage, for visual education only.
 Run using Python 3 with NumPy, SciPy, nibabel, scikit-image, embreex, fast-simplification.
 This script obtains only the pial surfaces, DK labels and aseg it needs.
+Default: build brain.glb using the checked fsaverage archive.
+Optional: python build_brain.py --volumes fsaverage/mri/aseg.mgz
+Produce volumes.glb and volumes.json in brain.glb coordinates from the same aseg.
 """
 
 from pathlib import Path
-import hashlib, json, struct, zipfile, subprocess
+import argparse, hashlib, json, struct, zipfile, subprocess
 import numpy as np
 from nibabel import load, freesurfer as fs, affines
 from scipy import ndimage, sparse
@@ -16,16 +19,27 @@ from embreex.mesh_construction import TriangleMesh
 
 SRC = "https://github.com/mne-tools/mne-data/releases/download/fsaverage-1.1/fsaverage-root.zip"
 SHA = "17b579e5102c75ce1b8b6a1194abdee9ee75aea5bcac33ad77acf3d77b232c16"
-archive = Path("fsaverage.zip")
-if not archive.exists():
-    subprocess.run(["curl", "-fL", SRC, "-o", str(archive)], check=True)
-if hashlib.sha256(archive.read_bytes()).hexdigest() != SHA:
-    raise ValueError("fsaverage archive checksum mismatch")
-with zipfile.ZipFile(archive) as z:
-    for path in ["mri/aseg.mgz"] + [
-        path for h in "lr" for path in [f"surf/{h}h.pial", f"label/{h}h.aparc.annot"]
-    ]:
-        z.extract("fsaverage/" + path)
+parser = argparse.ArgumentParser(description=__doc__)
+parser.add_argument("--volumes", type=Path, metavar="ASEG", help="Build only the 10 comparison surfaces.")
+args = parser.parse_args()
+
+if args.volumes:
+    if hashlib.sha256(args.volumes.read_bytes()).hexdigest() != (
+        "b55ef817e5e5bd1a3d76d4a2305283eef16fbff199ead3d840dd4b0fa8205e48"
+    ):
+        raise ValueError("Expected the fsaverage/mri/aseg.mgz used to generate brain.glb")
+else:
+    archive = Path("fsaverage.zip")
+    if not archive.exists():
+        subprocess.run(["curl", "-fL", SRC, "-o", str(archive)], check=True)
+    if hashlib.sha256(archive.read_bytes()).hexdigest() != SHA:
+        raise ValueError("fsaverage archive checksum mismatch")
+    with zipfile.ZipFile(archive) as z:
+        for path in ["mri/aseg.mgz"] + [
+            path for h in "lr" for path in [f"surf/{h}h.pial", f"label/{h}h.aparc.annot"]
+        ]:
+            z.extract("fsaverage/" + path)
+
 # Desikan–Killiany parcellation grouped for this teaching surface.
 DK = {
     "frontal": "caudalmiddlefrontal lateralorbitofrontal medialorbitofrontal paracentral parsopercularis parsorbitalis parstriangularis precentral rostralmiddlefrontal superiorfrontal frontalpole",
@@ -44,6 +58,33 @@ ASEG = {
     "brainstem": ([16], [], 6100),
     "callosum": ([251, 252, 253, 254, 255], [], 3800),
 }
+
+if args.volumes:
+    ASEG = {
+        "caudate": ([11], [50], 3200),
+        "putamen": ([12], [51], 3000),
+        **{k: ASEG[k] for k in ("thalamus", "hippocampus", "amygdala")},
+    }
+
+
+def volume_record(v, n, f):
+    """Validate orientable, closed surfaces and measure the final float32 mesh."""
+    f = f.astype(np.int32).reshape(-1, 3)
+    edges = np.stack([f.ravel(), np.roll(f, -1, 1).ravel()], axis=1)
+    pairs, cnt = np.unique(np.sort(edges, axis=1), axis=0, return_counts=True)
+    if np.any(cnt != 2) or len(np.unique(edges, axis=0)) != len(edges):
+        raise ValueError("Open edge, nonmanifold edge or inconsistent winding")
+    if len(v) - len(pairs) + len(f) != 2:
+        raise ValueError("Unexpected surface topology")
+    center = (v.min(0).astype(float) + v.max(0)) / 2
+    a, b, c = np.moveaxis((v.astype(float) - center)[f], 1, 0)
+    cross = np.cross(b - a, c - a)
+    ml = float((a * cross).sum() / 6000)  # signed tetrahedra in mm³ to mL
+    if ml <= 0 or np.any((cross * n[f].mean(1)).sum(1) <= 0):
+        raise ValueError("Inverted or degenerate surface")
+    if not np.allclose(np.linalg.norm(n, axis=1), 1, atol=1e-5):
+        raise ValueError("Invalid vertex normals")
+    return {"center": center.round(5).tolist(), "ml": round(ml, 5)}
 
 
 def norm(v):
@@ -169,7 +210,7 @@ def add(name, v, n, f, ao):
     )
 
 
-for h in "lr":
+for h in ("" if args.volumes else "lr"):
     v0, f0 = fs.read_geometry(f"fsaverage/surf/{h}h.pial")
     labels, _, names = fs.read_annot(f"fsaverage/label/{h}h.aparc.annot")
     grp = {
@@ -191,7 +232,7 @@ for h in "lr":
     for i, k in enumerate(DK, 1):
         add(k + "_" + h.upper(), v, n, f[fidx == i], ao)
 
-img = load("fsaverage/mri/aseg.mgz")
+img = load(args.volumes or "fsaverage/mri/aseg.mgz")
 seg = np.asarray(img.dataobj, dtype=np.uint8)
 for name, (left, right, count) in ASEG.items():
     for group, side in [(left, "_L" if right else ""), (right, "_R")]:
@@ -234,6 +275,11 @@ for i, (name, v, n, f, ao) in enumerate(parts):
 cent = (
     np.min([p[1].min(0) for p in parts], 0) + np.max([p[1].max(0) for p in parts], 0)
 ) / 2
+if args.volumes:
+    # Full atlas bounding-box center before translation, computed by this script
+    # for brain.glb SHA-256 3f4a6ff6bf5732ead639feb5e9c65d825c35653e83150e42cd47c80c5f7dd778.
+    cent = np.array([17.729, 4.5892067, -0.63863754], dtype=np.float32)
+    records = {}
 print("cent", cent)
 g = {
     "asset": {
@@ -273,6 +319,8 @@ def accessor(arr, kind, ctype, target, **attrs):
 
 for i, (name, v, n, f, ao) in enumerate(parts):
     v -= cent
+    if args.volumes:
+        records[name] = volume_record(v, n, f)
     rgba = np.repeat(np.rint(255 * ao[:, None]).astype("u1"), 4, 1)
     rgba[:, 3] = 255
     attrs = {
@@ -292,7 +340,7 @@ while len(buff) % 4:
 g["buffers"] = [dict(byteLength=len(buff))]
 header = json.dumps(g, separators=(",", ":")).encode("utf8")
 header += b" " * (-len(header) % 4)
-with open("brain.glb", "wb") as out:
+with open("volumes.glb" if args.volumes else "brain.glb", "wb") as out:
     out.write(
         struct.pack(
             "<4sIII4s", b"glTF", 2, len(header) + len(buff) + 28, len(header), b"JSON"
@@ -301,3 +349,6 @@ with open("brain.glb", "wb") as out:
     out.write(header)
     out.write(struct.pack("<I4s", len(buff), b"BIN\0"))
     out.write(buff)
+
+if args.volumes:
+    Path("volumes.json").write_text(json.dumps(records, indent=2) + "\n", encoding="utf8")

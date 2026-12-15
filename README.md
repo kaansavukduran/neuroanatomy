@@ -1,19 +1,19 @@
 # Nöroanatomi
 
-[3B atlası aç](https://kaansavukduran.github.io/neuroanatomy/) · [Uygulamayı indir](https://github.com/kaansavukduran/neuroanatomy/releases/tag/v0.2.0) · [Geliştirme planı](docs/superpowers/plans/2026-12-15-neuroanatomy.md)
+[3B atlası aç](https://kaansavukduran.github.io/neuroanatomy/) · [Uygulamayı indir](https://github.com/kaansavukduran/neuroanatomy/releases/tag/v0.2.1) · [Geliştirme planı](docs/superpowers/plans/2026-12-15-neuroanatomy.md)
 
-Kırmızı bir topun görüntüsünün gözden beyne nasıl ulaştığını dinle. Beyni döndür, bir bölgeye dokun ve onunla birlikte çalışan yapıları bul. 0.2.0 sürümünde 19 ünite, 112 Türkçe ders, 336 adım, 112 açıklamalı soru ve 493 yapay ses kaydı var. Çocuklarla birlikte kullanımda yetişkin eşliği önerilir.
+Kırmızı bir topun görüntüsünün gözden beyne nasıl ulaştığını dinle. Beyni döndür, bir bölgeye dokun ve onunla birlikte çalışan yapıları bul. 0.2.1 sürümünde 19 ünite, 112 Türkçe ders, 336 adım, 112 açıklamalı soru ve 493 yapay ses kaydı var. Çocuklarla birlikte kullanımda yetişkin eşliği önerilir.
 
 ![Uygulamada sesli keşif ve 3B atlas](docs/atlas.png)
 
 ## Nasıl kullanılır?
 
 1. **3B Atlas** açıldığında **Dinle** ve **Sonraki adım** düğmeleriyle 11 adımlık turu izle. İlk kez Dinle’ye basınca adımları değiştirdikçe yeni metin okunur. Durdur ile sesi kesebilirsin. Turun sonunda görme bölgesini bul. **Lobu bul** ile görme, işitme, dokunma ve hareket görevlerini çöz. Fare veya parmakla sürükleyerek döndür, iki parmakla ya da artı ve eksiyle yakınlaştır.
-2. Bir etiketi, beyin yüzeyini veya listedeki adı seç. **Bağlantılar** ve **Alıştırma** bölümlerini aç. **Katmanlar → İç yapılar** ile derine bak. **Ayır** bir eğitim şemasıdır. Ayrı dokuların cerrahi olarak çıkarılmasını göstermez. WebGL 2 açılmazsa aynı modelin sabit ve tıklanabilir görünümü kullanılır.
+2. Bir etiketi, beyin yüzeyini veya listedeki adı seç. **Bağlantılar** ve **Alıştırma** bölümlerini aç. **Katmanlar → İç yapılar** ile derine bak. **Ayır** bir eğitim şemasıdır. Bütün beyni ayırınca gözler ve görme sinirleri birlikte hareket eder. **Göz** etiketine dokunarak kesite geçebilirsin. Ayrı dokuların cerrahi olarak çıkarılmasını göstermez. WebGL 2 açılmazsa aynı modelin sabit ve tıklanabilir görünümü kullanılır.
 3. **Dersler → İlk derse başla** ile bir konu aç. **Keşif**, **Temel** ve **Tıp** aynı basamağın farklı açıklamalarıdır. Doğru cevap verdiğinde ders tamamlanır. Keşif ve soru sesleri pakete dahildir. İleri metinlerde cihazın yerel Türkçe sesi gerekir.
 4. **Sinir yolları** bölümünde görme, işitme, ince dokunma, ağrı ve sıcaklık, el hareketi, denge, koku veya tat yolunu seç. Şemadaki sayılar sırayı, kesikli çizgiler ek yolları gösterir. Şemalar liflerin gerçek üç boyutlu izleri değildir.
 5. **Laboratuvar** bölümünde sinaps, kan-beyin bariyeri, ATP ve kreatin ile nöroplastisite deneylerinde koşulu değiştir. Sayısal tedavi etkisi hesaplanmaz.
-6. **İnsan beyni** menüsünde dört araştırma grubundan birini seç. Grup seçimi yalnız oturumda tutulur. Beş bölgede çalışmanın yerel ağ ölçüsü ve grubun kafa içi hacim özeti görülebilir. Diğer yapıların grup ölçümleri bu uygulamada yoktur.
+6. Modelin hemen üstündeki **Kadın**, **Erkek**, **Trans kadın** veya **Trans erkek** seçeneğine dokun. Başlangıçta karşılaştırma açılır. Dersteysen **5 yapıyı incele** düğmesini kullan. Talamusa dokun ve grubu değiştir. Sol ve sağ hacimler modelin altında görünür. **Tüm beyin** seçimi korur, **Genel** ölçüm katmanını kapatır. Seçim yalnız oturumda tutulur. **Gruplar** ile çalışma yöntemini okuyabilirsin.
 
 Klavyeyle Tab ve Enter kullan. Model odaktayken oklar döndürür. E ayırır, L etiketleri, C doku rengini, I seçili bölgeyi değiştirir, R görünümü sıfırlar. Ctrl+K veya ⌘K aramayı açar. Escape diyalogdan veya ayrıntıdan çıkar. Kaydırma çubukları görünmez. Dokunma, tekerlek ve klavyeyle metinlerin devamına erişebilirsin.
 
@@ -25,11 +25,17 @@ Klavyeyle Tab ve Enter kullan. Model odaktayken oklar döndürür. E ayırır, L
 
 ## Bir lobun içini keşfet
 
-[Frontal lobu aç](https://kaansavukduran.github.io/neuroanatomy/#atlas/frontal). **Ayır** düğmesine bas ve hareket kıvrımını seç. **Tek başına** ile yüzeye yakından bak. **Üç adımda öğren** ile o bölgenin dersini aç. Bir üst düzeye dönmek için başlıktaki yolun ilgili bölümüne dokun. Adres çubuğundaki bağlantı seçili bölgeyi doğrudan açar.
+[Frontal lobu aç](https://kaansavukduran.github.io/neuroanatomy/#atlas/frontal). **Ayır** düğmesine bas ve **Hareket kıvrımı** etiketini veya renkli parçayı seç. Lob adı, bölgenin yaygın adı, tıbbi adı ve kısa görevi modelin altında belirir. Burada **Frontal lob** bağlantısı bütün parçalara döner. **Tek başına** ile yüzeye yakından bak. **Üç adımda öğren** ile o bölgenin dersini aç. Bir üst düzeye dönmek için başlıktaki yolun ilgili bölümüne dokun. Adres çubuğundaki bağlantı seçili bölgeyi doğrudan açar.
 
 ![Frontal lobun ayrı ayrı seçilebilen 11 bölümü](docs/ayir.png)
 
 İki yarımkürede ayrı hesaplanan 29 alt bölge var. Frontal lob 11, parietal lob 5, temporal lob 9, oksipital lob 4 bölümle gösteriliyor. Bunlar Desikan–Killiany atlasında kıvrımlara göre çizilmiş yaklaşık sınırlardır. Tek bir işlevin veya klinik bir lezyonun kesin sınırını vermezler. WebGL 2 kullanılamıyorsa bütün beyin ve gözler, göz kesiti, görme yolu ve sol yarımküreye ait lobların dış, iç ve ayrılmış görünümleri tıklanabilir sabit çizimlere geçer. Bu modda hareketli sinyal ve yarımküre değişimi kullanılamaz.
+
+## Dört araştırma grubunu karşılaştır
+
+![Talamusun sağ ve sol hacimleri](docs/gruplar.png)
+
+[Manzouri ve Savic, Tablo 4](https://pmc.ncbi.nlm.nih.gov/articles/PMC6677918/#bhy090TB5) 207 yetişkinin kaudat çekirdek, putamen, talamus, hipokampus ve amigdala hacimlerini verir. Her iki tarafta ayrı ayrı ölçülen hacimler karşılaştırma görünümünde ortak şablona uygulanır. Her grupta aynı biçimi ve kamera ölçeğini koruruz. Bu çalışmadan dört ayrı ortalama beyin yüzeyi elde edilemez. Cis kadın ve cis erkek grupları için iki alt grubun kişi sayılarıyla ağırlıklandırılan yaklaşık ortalamaları kullanılır. [Veri ve yorum sınırları](docs/volumeStudy.md) · [Yüzey üretimi](public/licenses/VOLUMES.md)
 
 ## Kapsam ve kanıt sınırı
 

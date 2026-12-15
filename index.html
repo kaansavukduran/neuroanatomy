@@ -20,12 +20,15 @@
 <main>
  <section id="atlas" aria-label="Etkileşimli beyin atlası">
   <div class="atlasbar" id="atlasbar"></div>
+  <fieldset id="groups"></fieldset>
+  <div id="summary" aria-live="polite" hidden></div>
   <div id="scene">
    <canvas id="brain" tabindex="0" aria-label="Beyni ok tuşlarıyla döndür, artı ve eksi ile yakınlaştır. Bölge seçmek için etiketleri veya bölge listesini kullan."></canvas>
    <svg id="leaders" aria-hidden="true"></svg>
    <div id="labels"></div>
    <div id="load" role="status">Beyin modeli açılıyor…</div>
   </div>
+  <div id="part-caption" role="status" hidden></div>
   <div id="tools"></div>
   <p id="hint"></p>
  </section>

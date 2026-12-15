@@ -63,7 +63,8 @@ with sync_playwright() as p:
    if flat:page.locator('.lab-mobile select').select_option(index=1)
    else:page.locator('.lab-list button').nth(1).click()
    page.locator('.lab-choice button').nth(1).click();page.locator('.lab-next').click();page.locator('.lab-lesson').click()
-   hit('home');hit('profiles');hit('profile:tw');assert page.locator('.study').count()
+   hit('home');hit('profiles');hit('profile:tw');assert page.locator('.measurements').count()
+   hit('whole');area('frontal');assert page.locator('.study').count()
    hit('home');hit('search');page.fill('#query','retina');tap(page.locator('#results .row').first);assert page.url.endswith('#atlas/retina')
    hit('home');hit('tags');assert page.locator('.tag').count()==0
    hit('tags')

@@ -8,11 +8,12 @@ Kontrol tarihi 15 Aralık 2026. Kamuya sunulan paketlerdeki üçüncü taraf lis
 | Inter, Inter Project Authors | [Inter](https://github.com/rsms/inter) | KOŞULLU · [SIL OFL 1.1](public/licenses/Inter.txt), telif ve lisans korunur. Font değiştirilmedi | Yerel değişken font, Türkçe karakterler Latin ve Latin Extended dosyalarından |
 | Lucide contributors ve Feather | [Lucide](https://github.com/lucide-icons/lucide) | KOŞULLU · [ISC ve MIT](public/licenses/Lucide.txt), telif ve izin bildirimleri korunur | Arayüz simgeleri |
 | Three.js authors | [Three.js](https://github.com/mrdoob/three.js) | KOŞULLU · [MIT](public/licenses/Three.txt), telif ve izin bildirimi korunur | 3B sahne ve glTF yükleyici |
+| Hacimlerin karşılaştırılması | [Şablonlar](public/licenses/VOLUMES.md) · [Veri](docs/volumeStudy.md) | FreeSurfer 1.0 ve Manzouri ve Savic (2019) toplu ölçümleri | Sağ ve sol tarafta beşer yapı |
 | Göz küreleri, kesit ve görme yolları | [Yöntem ve kaynaklar](public/licenses/EYES.md) | Three.js ile oluşturulan özgün geometriler. Birleşik görünümler için aynı MGH koşulları korunur. | Göz, kavşak, görme çekirdeği ve korteks |
 | Uygulama işareti, göz çizimi, 36 yol durumu ve 4 laboratuvar çizimi | Bu projedeki SVG kaynakları | TAMAM · Codex ile bu uygulama için çizilen özgün vektörler | Atlas, keşif, yollar ve laboratuvar |
 | Paketleme araçları | [Kaynaklar ve koşullar](packaging/README.md) | KOŞULLU · Electron, Chromium, AppImage ve Go bildirimleri ilgili paketlerde tutulur | Yerel paketler |
 
-Bu lisanslar, belirtilen koşullarla dağıtıma izin verir. Proje başka markaların logolarını veya ayırt edici çizimlerini kullanmaz. İçerik ve ekranlar Türkçedir. Dersler özgün anlatımlardır. Okuma için verilen makale ve kitapların telif hakları sahiplerindedir. Grup karşılaştırması [Hahn ve ark.](https://doi.org/10.1093/cercor/bhu194) çalışmasının raporladığı olguları özgün metinle özetler. Çalışmanın görüntüleri ve tabloları kopyalanmamıştır.
+Bu lisanslar, belirtilen koşullarla dağıtıma izin verir. Proje başka markaların logolarını veya ayırt edici çizimlerini kullanmaz. İçerik ve ekranlar Türkçedir. Dersler özgün anlatımlardır. Okuma için verilen makale ve kitapların telif hakları sahiplerindedir. Bağlantı özeti [Hahn ve ark.](https://doi.org/10.1093/cercor/bhu194) çalışmasının raporladığı olguları özgün metinle özetler. Çalışmanın görüntüleri ve tabloları kopyalanmamıştır.
 
 ## Türkçe seslendirme
 
