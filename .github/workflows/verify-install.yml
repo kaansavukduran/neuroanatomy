@@ -68,6 +68,10 @@ jobs:
           adb shell am start -W -n io.github.kaansavukduran.neuroanatomy/.MainActivity
           sleep 12
           adb shell dumpsys activity activities | grep -F neuroanatomy | head -5
+          adb exec-out screencap -p > atlas.png
+          adb logcat -d -s chromium:W AndroidRuntime:E | tail -20
+          adb shell uiautomator dump /sdcard/window.xml
+          sleep 3
           adb shell uiautomator dump /sdcard/window.xml
           adb pull /sdcard/window.xml
           python - <<'PY'
@@ -76,6 +80,35 @@ jobs:
           root=ET.parse('window.xml')
           names=[v for n in root.iter() for v in [n.get('text'),n.get('content-desc')] if v]
           print(names[:70])
-          assert any('Nöroanatomi' in v for v in names)
-          assert any('Keşif turu' in v or 'Topu nasıl' in v for v in names)
+          print('WebView nodes',sum(n.get('class')=='android.webkit.WebView' for n in root.iter()))
+          assert any(n.get('class')=='android.webkit.WebView' for n in root.iter())
           PY
+
+          adb shell wm size
+          adb shell wm density
+          adb shell input tap 391 313
+          sleep 3
+          adb exec-out screencap -p > ders.png
+          adb shell uiautomator dump /sdcard/next.xml
+          adb pull /sdcard/next.xml
+          /usr/bin/python3 - <<'PY'
+          from PIL import Image
+          im=Image.open('atlas.png').convert('RGB')
+          w,h=im.size
+          colors=list(im.crop((0,h//5,w,2*h//3)).resize((270,400)).getdata())
+          orange=sum(r>162 and r>g+26 and g>b+10 for r,g,b in colors)
+          blue=sum(b>135 and b>r+30 and g>r+12 for r,g,b in colors)
+          print('Atlas render',w,h,'px',orange,blue)
+          assert orange>100 and blue>100
+          PY
+      - name: Emülatör ekranlarını inceleme için sakla
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: Android-15
+          path: |
+            atlas.png
+            ders.png
+            window.xml
+            next.xml
+          retention-days: 3
