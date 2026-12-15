@@ -1,0 +1,66 @@
+name: Sürüm paketlerinde açılış testi
+on:
+  push:
+    branches: [packages/v0.1.0]
+    paths: ['.github/workflows/verify-install.yml']
+permissions:
+  contents: read
+env:
+  SOURCE: https://github.com/kaansavukduran/neuroanatomy/releases/download/v0.1.0
+jobs:
+  Windows:
+    runs-on: windows-2025
+    timeout-minutes: 8
+    steps:
+      - name: Taşınabilir paketi doğrula ve Windows'ta aç
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          curl.exe -fsSL --retry 2 "$env:SOURCE/Neuroanatomy-0.1.0-Windows-x64-portable.zip" -o neuro.zip
+          if ((Get-FileHash neuro.zip).Hash -ne '7e8bff032e04347a5eabcc20df324545d70bbf23c5b6bb72686a6cb5259cac42') { throw 'SHA-256' }
+          Expand-Archive neuro.zip -DestinationPath .
+          $e = Start-Process .\Neuroanatomy\Neuroanatomy.exe -ArgumentList '--force-renderer-accessibility' -PassThru
+          Start-Sleep 16
+          $e.Refresh()
+          Write-Output $e.MainWindowTitle
+          if ($e.HasExited -or ($e.MainWindowTitle -notlike '*Nöroanatomi*')) { throw 'Program penceresi açılamadı' }
+          Add-Type -AssemblyName UIAutomationClient
+          Add-Type -AssemblyName UIAutomationTypes
+          $a=[Windows.Automation.AutomationElement]::FromHandle($e.MainWindowHandle)
+          $items=$a.FindAll([Windows.Automation.TreeScope]::Descendants,[Windows.Automation.Condition]::TrueCondition)
+          $names=@($items | ForEach-Object { $_.Current.Name })
+          $names | Select-Object -First 60
+          if ($names -notcontains 'Sonraki adım') { throw 'Ders yüklenemedi' }
+          $e.CloseMainWindow()
+  Android:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Android 15 emülatöründe imzayı ve ilk dersi doğrula
+        run: |
+          set -e
+          curl -fsSL --retry 2 "$SOURCE/Neuroanatomy-0.1.0-Android.apk" -o neuro.apk
+          echo '2e60884668bf64b1786a96ed8401952a9624b9a1a0fc8d4b49bee0c559356155  neuro.apk' | sha256sum -c -
+          export PATH="$ANDROID_HOME/emulator:$ANDROID_HOME/cmdline-tools/latest/bin:$ANDROID_HOME/platform-tools:$PATH"
+          if ! test -w /dev/kvm; then sudo setfacl -m u:"$(id -un)":rw /dev/kvm; fi
+          sdkmanager --install "emulator" "system-images;android-35;google_apis;x86_64" >/dev/null
+          echo no | avdmanager create avd -n atlas -k 'system-images;android-35;google_apis;x86_64' --device pixel_5
+          emulator -avd atlas -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim > emulator.log 2>&1 &
+          trap 'adb emu kill || true' EXIT
+          timeout 160 adb wait-for-device || { tail -30 emulator.log; exit 1; }
+          timeout 220 bash -c 'until adb shell getprop sys.boot_completed | grep -q 1; do sleep 3; done'
+          adb shell input keyevent 82
+          adb install neuro.apk
+          adb shell am start -W -n io.github.kaansavukduran.neuroanatomy/.MainActivity
+          sleep 12
+          adb shell uiautomator dump /sdcard/window.xml
+          adb pull /sdcard/window.xml
+          python - <<'PY'
+          from xml.etree import ElementTree as ET
+          import subprocess
+          root=ET.parse('window.xml')
+          names=[v for n in root.iter() for v in [n.get('text'),n.get('content-desc')] if v]
+          print(names[:70])
+          assert any('Nöroanatomi' in v for v in names)
+          assert any('Keşif turu' in v or 'Topu nasıl' in v for v in names)
+          PY
