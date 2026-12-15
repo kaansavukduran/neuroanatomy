@@ -44,15 +44,30 @@ jobs:
           export PATH="$ANDROID_HOME/emulator:$ANDROID_HOME/cmdline-tools/latest/bin:$ANDROID_HOME/platform-tools:$PATH"
           if ! test -w /dev/kvm; then sudo setfacl -m u:"$(id -un)":rw /dev/kvm; fi
           sdkmanager --install "emulator" "system-images;android-35;google_apis;x86_64" >/dev/null
-          echo no | avdmanager create avd -n atlas -k 'system-images;android-35;google_apis;x86_64' --device pixel_5
-          emulator -avd atlas -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim > emulator.log 2>&1 &
+          export ANDROID_USER_HOME="$RUNNER_TEMP/android-user"
+          export ANDROID_AVD_HOME="$ANDROID_USER_HOME/avd"
+          export ANDROID_EMULATOR_HOME="$ANDROID_USER_HOME"
+          mkdir -p "$ANDROID_AVD_HOME"
+          echo no | avdmanager create avd --force -n atlas -p "$ANDROID_AVD_HOME/atlas.avd" -k 'system-images;android-35;google_apis;x86_64' --device pixel_5
+          if ! test -s "$ANDROID_AVD_HOME/atlas.ini"; then
+            printf 'avd.ini.encoding=UTF-8\npath=%s\ntarget=android-35\n' "$ANDROID_AVD_HOME/atlas.avd" > "$ANDROID_AVD_HOME/atlas.ini"
+          fi
+          test -s "$ANDROID_AVD_HOME/atlas.avd/config.ini"
+          emulator -list-avds | grep -w atlas
+          emulator -avd atlas -no-window -gpu swiftshader -no-snapshot -noaudio -no-boot-anim > emulator.log 2>&1 &
           trap 'adb emu kill || true' EXIT
-          timeout 160 adb wait-for-device || { tail -30 emulator.log; exit 1; }
+          emulator_pid=$!
+          sleep 6
+          kill -0 "$emulator_pid" || { tail -40 emulator.log; exit 1; }
+          timeout 70 adb wait-for-device || { tail -30 emulator.log; exit 1; }
           timeout 220 bash -c 'until adb shell getprop sys.boot_completed | grep -q 1; do sleep 3; done'
           adb shell input keyevent 82
+          adb shell settings put global window_animation_scale 0
+          adb shell settings put global transition_animation_scale 0
           adb install neuro.apk
           adb shell am start -W -n io.github.kaansavukduran.neuroanatomy/.MainActivity
           sleep 12
+          adb shell dumpsys activity activities | grep -F neuroanatomy | head -5
           adb shell uiautomator dump /sdcard/window.xml
           adb pull /sdcard/window.xml
           python - <<'PY'
