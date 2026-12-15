@@ -1,0 +1,85 @@
+.food-matrix {
+  --fm-first: #ffac80;
+  --fm-second: #7cd8c5;
+  min-inline-size: 0;
+  margin-block-end: 1rem;
+  overflow-wrap: anywhere;
+  font-variant-numeric: tabular-nums;
+}
+.food-matrix p { margin: .65rem 0; font-size: .92rem; line-height: 1.52; }
+.food-matrix .fm-pickers {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: .55rem;
+  margin-block: .85rem .5rem;
+}
+.food-matrix .fm-choice { min-width: 0; }
+.food-matrix .fm-choice:first-child,
+.food-matrix :is(th,td):nth-child(2) { --fm-color: var(--fm-first); }
+.food-matrix .fm-choice:last-child,
+.food-matrix :is(th,td):nth-child(3) { --fm-color: var(--fm-second); }
+.food-matrix select {
+  width: 100%;
+  min-inline-size: 0;
+  min-block-size: 44px;
+  padding: .42rem .25rem;
+  border-radius: var(--radius, 8px);
+  border: 1px solid var(--line, #343640);
+  border-inline-start: 3px solid var(--fm-color);
+  background: var(--field, #272a33);
+  color: var(--text, #f3f3f6);
+  font: inherit;
+  font-size: .9rem;
+  text-overflow: ellipsis;
+}
+.food-matrix select:focus-visible {
+  outline: 2px solid var(--focus, #ffac80);
+  outline-offset: 2px;
+}
+.food-matrix .fm-step {
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr) 44px;
+  align-items: center;
+}
+.food-matrix .fm-step button { font-size: 1.15rem; padding: 0; }
+.food-matrix output { font-size: .86rem; text-align: center; }
+.food-matrix table {
+  inline-size: 100%;
+  table-layout: fixed;
+  border-collapse: collapse;
+  font-size: .87rem;
+  text-align: right;
+}
+.food-matrix th, .food-matrix td {
+  border-bottom: 1px solid var(--line, #343640);
+  padding: .5rem .25rem;
+  vertical-align: middle;
+  line-height: 1.35;
+}
+.food-matrix th { font-weight: 570; }
+.food-matrix th:first-child { text-align: left; width: 38%; padding-left: 0; }
+.food-matrix thead th:not(:first-child) { color: var(--fm-color); }
+.food-matrix th span { color: var(--dim, #acb0bf); font-size: .81rem; font-weight: 420; }
+.food-matrix thead span { display: block; }
+.food-matrix td i {
+  display: block;
+  margin-block-start: .24rem;
+  height: 3px;
+  background: linear-gradient(to left, var(--fm-color) var(--share), var(--line, #343640) var(--share));
+  border-radius: 2px;
+}
+.food-matrix .fm-key { font-size: .81rem; color: var(--dim, #acb0bf); }
+.food-matrix .fm-example {
+  border-inline-start: 2px solid var(--accent, #ff804d);
+  padding-inline-start: .7rem;
+  color: var(--text, #f3f3f6);
+  margin-block: 1rem;
+}
+.food-matrix summary { min-block-size: 44px; }
+.food-matrix a { display: flex; min-block-size: 44px; }
+.food-matrix { container-type: inline-size; }
+@container (max-width: 267px) {
+  .food-matrix table { font-size: .79rem; }
+  .food-matrix select { font-size: .81rem; }
+  .food-matrix .fm-step output { font-size: .76rem; }
+}

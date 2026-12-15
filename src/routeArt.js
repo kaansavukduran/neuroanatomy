@@ -163,7 +163,9 @@ function segment([x,y],[u,v],[a,b,c,d],reached,branch=false) {
   const direction = Math.atan2(-y - b + d + v, -x - a + c + u) * 180 / Math.PI
   const arrow = Math.hypot(u-x,v-y) > 32
     ? `<g transform="translate(${midpoint.join(' ')}) rotate(${direction})">${path('M-4 -4L3 0L-4 4',ink,ink,3)}${line('M-4 -4L3 0L-4 4',color,2)}</g>` : ''
-  return `<g ${branch ? 'stroke-dasharray="4 4"' : ''}>${line(curve,ink,4.5)}${line(curve,color,2)}</g>${arrow}${branch ? circle(u,v,3.5,color,ink) : ''}`
+  const motion=reached&&!branch&&typeof matchMedia==='function'&&!matchMedia('(prefers-reduced-motion: reduce)').matches
+    ? `<circle r="4" fill="#fff4c2" stroke="#c94c11" pointer-events="none"><animateMotion path="${curve}" dur="1.45s" repeatCount="2" fill="freeze"/></circle>` : ''
+  return `<g ${branch ? 'stroke-dasharray="4 4"' : ''}>${line(curve,ink,4.5)}${line(curve,color,2)}</g>${arrow}${motion}${branch ? circle(u,v,3.5,color,ink) : ''}`
 }
 
 export function routeArt(routeIndex,stepIndex) {
@@ -189,10 +191,10 @@ export function routeArt(routeIndex,stepIndex) {
     const active = i===stepIndex
     const ring = active ? circle(x,y,12,ink,'#ffe2c4',1.5) : ''
     const node = circle(x,y,active ? 10 : 8.5, active ? orange : ink,active ? ink : i<stepIndex ? orange : '#d7dfec')
-    return ring+node+`<text x="${x}" y="${y+3.7}" text-anchor="middle" fill="${active ? ink : '#fff'}" font-family="system-ui,sans-serif" font-size="11" font-weight="750">${i+1}</text>`
+    return `<g role="button" tabindex="0" data-action="go:${i}" aria-label="${i+1}. ${points[i][2]}" aria-pressed="${active}" style="cursor:pointer"><title>${points[i][2]}</title><circle cx="${x}" cy="${y}" r="15" fill="transparent"/>`+ring+node+`<text x="${x}" y="${y+3.7}" text-anchor="middle" fill="${active ? ink : '#fff'}" font-family="system-ui,sans-serif" font-size="11" font-weight="750">${i+1}</text></g>`
   }).join('')
   const alt = `${title}, ${stepIndex+1}. adım, ${points[stepIndex][2]}. Şemadaki sıra: ${points.map(p=>p[2]).join(', ')}.`
-  return `<svg xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${alt}" viewBox="0 0 360 165" width="360" height="165" style="display:block;width:100%;height:auto" stroke-linecap="round" stroke-linejoin="round"><title>${alt}</title>
+  return `<svg xmlns="http://www.w3.org/2000/svg" role="group" aria-label="${alt}" viewBox="0 0 360 165" width="360" height="165" style="display:block;width:100%;height:auto" stroke-linecap="round" stroke-linejoin="round"><title>${alt}</title>
     ${circle(68,82,56,'#1b2130','#4b566d')}
     ${head}${areas}${organ}${forks}${route}${nodes}
   </svg>`

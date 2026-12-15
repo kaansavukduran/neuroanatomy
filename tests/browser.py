@@ -72,7 +72,7 @@ with sync_playwright() as p:
     hit('camera');hit('view:front');hit('reset')
     for w,h in [(320,640),(390,844),(768,1024),(970,800),(1100,710),(1280,720),(1440,900)]:
      page.set_viewport_size(dict(width=w,height=h));page.wait_for_timeout(200)
-     for cmd in ['mode:0','mode:1','mode:2','mode:3']:
+     for cmd in ['mode:0','mode:1','mode:2','mode:3','mode:4']:
       hit(cmd)
       assert page.evaluate('document.documentElement.scrollWidth <= window.innerWidth'),(w,cmd)
      print('Widths passed',w,flush=True)

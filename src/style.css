@@ -345,3 +345,12 @@ pre{white-space:pre-wrap;font:inherit;color:var(--body);font-size:.9rem}
  .tour .controls .listen{right:14px}
  #groups label{padding-inline:2px}
 }
+g[role=button]:focus-visible{outline:2px solid #ffd0ae;outline-offset:2px}
+.lobe-eye{font-size:.85rem;gap:3px;min-height:44px;padding:1px 7px 1px 1px;margin-right:auto}
+.lobe-eye img{width:42px;height:42px;object-fit:contain}
+@media(max-width:360px){
+ #atlasbar:has(.lobe-eye){padding-inline:4px;gap:2px}
+ #atlasbar:has(.lobe-eye) .selectBtn:first-child{padding-inline:3px;gap:4px}
+ .lobe-eye{padding-inline:0;font-size:.8rem}
+ .lobe-eye img{width:29px}
+}

@@ -1,306 +1,352 @@
 import './lab.css'
-import { ico } from './icons.js'
+import {ico} from './icons.js'
+import {drawLab} from './labMotion.js'
+import {createBarrier} from './barrier3d.js'
 
-// The illustrations use only static, local labels and bounded state indices.
-const ink = '#f1f2f6', amber = '#ffbc79', mint = '#69e1be', blue = '#84cbff', pink = '#ffa0b4'
-const repeat = (n, fn) => Array.from({length:n}, (_,i)=>fn(i)).join('')
-const path = (d, color, width=2, fill='none') =>
-  `<path d="${d}" fill="${fill}" stroke="${color}" stroke-width="${width}" stroke-linecap="round" stroke-linejoin="round"/>`
-const spot = (x,y,r,c,stroke='none',w=1.8) =>
-  `<circle cx="${x}" cy="${y}" r="${r}" fill="${c}" stroke="${stroke}" stroke-width="${w}"/>`
-const word = (x,y,label,color=ink,anchor='middle',s=18) =>
-  `<text x="${x}" y="${y}" fill="${color}" font-size="${s}" font-weight="600" text-anchor="${anchor}">${label}</text>`
-const place = (x,y,markup,scale=1) => `<g transform="translate(${x} ${y}) scale(${scale})">${markup}</g>`
-const arrow = (x,y,angle=0,col=amber,length=43) =>
-  `<g transform="translate(${x} ${y}) rotate(${angle})">${path(`M0 ${-length}V0m-7 -8L0 0l7 -8`,col,3.5)}</g>`
-const leader = (d,x,y) => path(d,'#c9cdda',1.5)+spot(x,y,3,'#c9cdda')
-const glu = (x,y) => place(x,y,path('M-6 0L-3 -5H3L6 0L3 5H-3Z','#ffe0a4',1,'#ffab58'))
-const cargo = (x,y) => [[0,0],[11,-8],[-12,-8],[-11,9],[11,9],[0,15]].map(([a,b])=>glu(x+a,y+b)).join('')
-const bubble = (x,y) => spot(x,y,25,'#372833','#e69377',3)+cargo(x,y)
-const gate = (x,y,open=false,bound=false) => place(x,y,
-  [1,-1].map(dir=>`<g transform="scale(${dir} 1) translate(${open?6:0} 0)">
-  ${path('M1 12Q6 2 2 -14C-1 -23 3 -31 8 -32Q15 -26 19 -33C29 -30 27 -20 20 -12L17 -7L16 14Q10 28 1 18Z','#8cead7',2,'#338a80')}
-  ${bound ? glu(13,-35) : ''}</g>`).join('')+(open?'':path('M-5 4H5',mint,4)))
-const specks=(x,y,w,h,c,n=32)=>`<g opacity=".16">${repeat(n,i=>spot(x+((i*97+21)%w),y+((i*49+2)%h),1+(i%4)*.5,c))}</g>`
-const membrane = (x,y,w,c) => place(x,y,
-  repeat(Math.floor(w/12),(i)=>place(i*12,0,
-    path('M-1 -6L-2 6M2 -6L2 6',c,1.5)+spot(0,-8,3.6,c)+spot(0,8,3.6,c))))
-const rbc=(x,y,rot)=>`<g transform="translate(${x} ${y}) rotate(${rot})"><ellipse rx="39" ry="19" fill="#ab3e53" stroke="#f37d8f" stroke-width="2"/><ellipse cy="-2" rx="23" ry="10" fill="#762b40"/>${path('M-29 -7C-12 -21 16 -15 25 -10','#ec7183',3)}</g>`
-const mito=(x,y,s=1)=>place(x,y,
-  path('M-74 9C-76 -28 -40 -40 -9 -31C18 -24 37 -39 61 -14C87 12 55 37 18 33C-17 26 -68 49 -74 9Z','#f59885',3,'#6e3c46')+
-  path('M-62 6C-64 -19 -42 -25 -43 -12L-46 -1Q-48 16 -39 5L-29 -16Q-15 -31 -21 -12L-24 1Q-22 12 -15 3L-5 -13Q5 -23 4 -10L2 4Q9 12 14 1L21 -15Q32 -24 30 -11L28 4Q28 18 39 6L45 -9Q58 -22 58 4Q57 28 17 22C-14 17 -62 39 -62 6Z','#ffb699',3,'#473042'),s)
-function synapse(step,mode){
-  const calcium = mode===0 && step>0
-  const release = calcium && step===2
-  const bind = calcium && step===3
-  const vesicle=release ? 'H247 C273 149 239 92 281 91 C323 92 289 149 314 149' : ''
-  return `
-  ${path(`M224 8C226 45 101 21 107 92Q111 148 184 149${vesicle}H377Q450 149 454 92C459 20 333 46 336 8`, '#e88e74',3,'#50313a')}
-  ${specks(155,48,245,79,amber)}
-  ${bubble(202,77)}${bubble(361,86)}${mito(283,56,.47)}
-  ${(!release&&step<3)||mode?bubble(281,119):''}
-  ${step===0?arrow(279,34,0,amber,26):''}
-  ${place(145,140,`<g transform="rotate(20)">${path('M-17 -15V15M15 -15V15','#80c6ff',10)}${calcium?'':path('M-8 0H7',blue,5)}</g>`)}
-  ${(calcium?[[151,106],[173,117],[187,124]]:[[100,168],[116,182],[133,167]]).map(([x,y])=>spot(x,y,6,blue)).join('')}
-  ${step===1&&calcium?arrow(161,109,201,blue,68):''}
-  ${mode?path('M134 127l23 24m0 -24l-23 24',pink,4):''}
-  ${path('M19 305Q28 234 113 234H446Q533 234 541 305','#67cdb9',3,'#1b4245')}
-  ${specks(64,253,403,53,mint)}
-  ${membrane(125,240,310,'#418878')}
-  ${gate(244,239,bind,bind)}${gate(327,239,bind,bind)}
-  ${release ? [[278,119],[280,142],[272,165],[299,171],[238,181],[318,189],[250,198],[281,196],[303,204]].map(([x,y])=>glu(x,y)).join(''):''}
-  ${bind ? arrow(244,291,0,blue,86)+arrow(327,291,0,blue,86)+word(285,298,'Na⁺',blue):''}
-  ${step===4&&calcium?path('M422 166Q461 143 515 159L538 209Q485 227 430 206Q409 200 422 166Z','#a99dd7',2,'#3f365d')+cargo(480,184)+arrow(438,185,-90,amber,49):''}
-  ${word(12,34,'Gönderen',amber,'start')}${leader('M100 42H142L172 55',172,55)}
-  ${word(538,61,'Kese',amber,'end')}${leader('M516 72H442L389 84',389,84)}
-  ${word(13,184,'Ca²⁺',blue,'start')}${word(61,287,'Alan hücre',mint,'start')}
-  ${word(476,284,'AMPA',mint)}${leader('M439 278H406L358 249',358,249)}
-  ${release||bind?word(424,185,'Glutamat',amber):''}`
-}
-function blood(step,mode){
-  const sugar=mode===0, gas=mode===1, protein=mode===2
-  const x=[290,407,165][mode], y=protein?(step===0?53:88):[59,158,264][step]
-  const molecule=sugar?place(x,y,path('M-15 0L-8 -13H8L15 0L8 13H-8Z','#ffe3b8',2,amber))
-    :gas?spot(x-7,y,11,'#3fa1cf',ink)+spot(x+7,y,11,'#3fa1cf',ink)
-    :place(x,y,path('M-20 -6Q-23 -21 -6 -14Q9 -27 13 -13Q33 -9 20 5Q27 20 9 14Q-6 27 -9 12Q-28 15 -20 -6Z','#e2caef',2,'#a783d6'))
-  return `
-  ${path('M12 13H548V109H12Z','none',0,'#421f2c')}
-  ${rbc(65,68,-15)}${rbc(478,46,22)}
-  ${path('M12 109H146Q159 109 159 125L159 191Q154 206 136 206H12M548 109H184Q171 109 171 125L171 191Q171 206 185 206H548','#79acd4',3,'#223e55')}
-  ${specks(25,120,491,70,blue)}
-  ${repeat(3,i=>path(`M151 ${124+i*15}l9 4l8 -8l11 4`,protein?pink:'#c0c1d3',4))}
-  <ellipse cx="72" cy="156" rx="53" ry="22" fill="#455883" stroke="#8eace2" stroke-width="2"/>
-  ${word(72,162,'Çekirdek',ink,'middle',15)}
-  ${[109,206].map((a,i)=>place(290,a, `<g transform="rotate(${i*180})">${path('M-24 -14H-15Q-1 -8 -8 18H-25ZM24 -14H15Q1 -8 8 18H25Z',mint,2,'#327d74')}</g>`)).join('')}
-  ${word(216,171,'GLUT1',mint)+leader('M229 151L264 128',264,128)}
-  ${word(472,168,'Endotel',blue)}
-  ${path('M11 313Q38 277 68 284C131 304 146 247 194 270Q239 292 236 315M441 315Q491 295 496 251Q534 226 548 254V315', '#62c7b4',2,'#1f4342')}
-  ${word(24,37,'Kan',pink,'start')}${word(313,303,'Beyin dokusu',mint)}
-  ${word(103,246,'Sıkı bağlantı',protein?pink:ink)}
-  ${leader('M125 225L165 183V160',165,160)}
-  ${!protein&&step>0?arrow(x,y-20,0,sugar?amber:blue,step===1?59:78):''}
-  ${molecule}
-  ${protein&&step>0?path('M146 110H184',pink,5):''}
-  ${word(x+(protein?43:gas?-27:29),y+6,['Glikoz','O₂','Albümin'][mode],sugar?amber:gas?blue:'#e1c8ff',gas?'end':'start')}`
-}
-const phosphate=(x,y,active=true)=>spot(x,y,16,active?'#a55b2e':'#34414c',active?amber:'#77899e',2)+word(x,y+6,'P',ink)
-const nucleotide=(n,x,y)=>place(x,y,
-  path('M-7 0H124','#93a8c6',4)+
-  path('M-53 1L-38 -26H-9L7 0L-9 26H-38Z','#82bff7',2,'#285379')+
-  word(-23,6,n===3?'ATP':'ADP',ink,'middle',16)+
-  repeat(n,i=>phosphate(27+i*39,0,i===2))+
-  (n===2?spot(113,0,14,'#19222c','#748493'):''))
-function energy(step,mode){
-  const hasReserve=!mode&&step!==2
-  const hasATP=step===0||step===3||(!mode&&step===2)
-  return `
-  ${mito(132,67,1.06)}${word(131,125,'Mitokondri',pink)}
-  ${path('M332 32Q358 20 380 33Q414 56 435 32L504 32V94H332Z','#759d94',2,'#234745')}
-  ${membrane(344,60,160,'#51a28c')}
-  ${path('M389 47Q378 17 407 26L421 35L430 21Q455 13 444 51L450 78Q421 106 399 92Z','#97dac7',2,'#3e8374')}
-  ${arrow(411,17,180,blue,65)}${arrow(430,105,0,amber,55)}
-  ${word(414,128,'İyon pompası',mint)}
-  ${step===1?arrow(335,70,-90,amber,82):(step===2&&!mode?'':arrow(143,161,0,blue,22))}
-  ${nucleotide(hasATP?3:2,106,201)}
-  ${step===1?phosphate(266,156):''}
-  ${place(420,202,path('M-36 -27Q0 -42 36 -27L55 0L36 27Q0 42 -36 27L-55 0Z','#94dbbc',2,'#204c47')+word(0,6,'Cr',mint))}
-  ${hasReserve?phosphate(350,203):''}
-  ${step===2&&!mode?arrow(229,202,90,amber,90):step===3&&!mode?arrow(321,202,-90,amber,87):''}
-  ${word(134,265,hasATP?'3 fosfat':'2 fosfat',blue)}
-  ${word(415,265,hasReserve?'Fosfokreatin':'Kreatin',mint)}
-  ${step===2||step===3?word(280,306,mode?'Fosfat desteği yok':'Kreatin kinaz',amber):''}`
-}
-function plasticity(step,mode){
-  const number=step===2?[4,2,1][mode]:2
-  const peak=step===2?[91,48,22][mode]:48
-  const trace=n=>`M326 215H366 C380 215 375 ${215-n} 401 ${215-n}S459 215 529 215`
-  return `
-  ${path('M111 10C120 49 34 27 28 92Q27 140 117 138H206Q281 135 276 84C269 33 195 45 201 10', '#df957d',3,'#54313b')}
-  ${bubble(85,92)}${bubble(171,80)}${bubble(228,100)}
-  ${[60,86,115,138,171,196,219,251].map((x,i)=>glu(x,160+13*(i%2))).join('')}
-  ${word(151,36,'Aynı girdi',ink)}
-  ${path('M105 307Q133 266 80 260C4 254 13 211 54 210L255 210Q310 245 230 259Q177 263 211 307', '#73d8be',3,'#1d4749')}
-  ${membrane(55,217,210,'#428f7b')}
-  ${(number===4?[67,126,185,244]:number===2?[107,200]:[155]).map(x=>gate(x,216,false,true)).join('')}
-  ${word(step===1&&mode!==1?101:153,262,'AMPA',mint)}
-  ${path('M326 81V230H532','#8993a8',2)}
-  ${repeat(3,i=>path(`M328 ${110+40*i}H528`,'#333842',1))}
-  ${word(423,58,'Hücre yanıtı',ink)}
-  <g stroke-dasharray="5 7">${path(trace(48),'#bdc3ce',2.5)}</g>
-  ${path(trace(peak),amber,4)}${word(527,254,'Zaman',ink,'end',16)}
-  ${word(425,301,step===2?['Daha güçlü','Benzer','Daha zayıf'][mode]:'İlk yanıt',amber)}
-  ${step===1&&mode!==1?arrow(164,mode===0?221:294,mode===0?180:0,amber,63):''}`
-}
-// Each state has a short observation, a mechanism and one optional lesson.
+// Text, destinations and probes for each teaching sequence. A probe can be
+// opened with the keyboard even when motion is disabled.
 const experiments=[
-  {
-    name:'Sinaps', icon:'Zap', title:'Haber diğer hücreye nasıl geçer?',
-    control:'Kalsiyum kanalı', choices:['Çalışıyor','Kapalı kalıyor'], draw:synapse,
-    lesson:'m-binding', lessonTitle:'Reseptör nasıl çalışır?',
-    note:'Bir haberciyi turuncu altıgenle, kalsiyumu mavi daireyle gösteriyoruz. AMPA, alıcı hücredeki bir kapının adı.',
-    stages:['Sinyali gönder','Keseyi izle','Kapıyı incele','Haberi bitir'],
-    explain(s,m){
-      if(m&&!s)return ['Kalsiyumun yolu kapalı','Kapının üzerinde bir çarpı var. Elektrik sinyalini gönder ve mavi noktaların hareket edip etmediğine bak.']
-      if(m&&s) return [
-        ['Kalsiyum dışarıda kaldı','Elektrik sinyali geldi ama kapı açılmadı. Mavi kalsiyum noktaları hücrenin dışında.'],
-        ['Kese kapalı','Kalsiyum girmeyince bu örnekte kese zara karışmıyor. Glutamat kesenin içinde kalıyor.'],
-        ['AMPA’ya haber ulaşmadı','Glutamat gelmediği için bu sinyalle AMPA kanalı açılmıyor.'],
-        ['İletim durdu','Kanalı “Çalışıyor” durumuna getir. Aynı sinyalin bu kez ne yaptığını karşılaştır.']
-      ][s-1]
-      return [
-        ['Küçük keselerde bir haber var','Üstteki hücrenin keseleri glutamat adlı haberciyi taşıyor. Elektrik sinyalini gönder ve mavi noktaları izle.'],
-        ['Kalsiyum içeri giriyor','Sinyal gelince bir kapı açıldı. Kalsiyum iyonlarının (Ca²⁺) içeri girmesi, kesenin hücre zarıyla birleşmesini tetikliyor.'],
-        ['Glutamat aralığa yayılıyor','Kese zarla birleşti. Turuncu haberciler iki hücre arasındaki küçük boşluğa dağılıyor.'],
-        ['AMPA kapısı açılıyor','Glutamat bağlanınca AMPA kanalının açılma olasılığı artar. Bu örnekte sodyum (Na⁺) içeri giriyor. Potasyum da dışarı çıkabilir.'],
-        ['Haberciler geri toplanıyor','Glutamat ayrılınca kanal kapanabilir. Komşu destek hücresindeki taşıyıcılar aradaki glutamatı toplar.']
-      ][s]
-    }
-  },
-  {
-    name:'Kan-beyin bariyeri', icon:'HeartPulse', title:'Kandan beyne ne geçebilir?',
-    control:'Madde', choices:['Glikoz','Oksijen','Albümin'],draw:blood,
-    lesson:'m-transport',lessonTitle:'Taşıyıcıları keşfet',
-    note:'Endotel, kılcal damarın iç yüzeyini döşeyen hücrelerdir. Mavi hücrelerin birbirine tutunduğu yere sıkı bağlantı denir.',
-    stages:['Damar duvarına yaklaş','Geçişi kontrol et'],
-    explain(s,m){
-      return [
-        [
-          ['Şeker kanda','Glikoz hücrelerin enerji elde etmekte kullandığı bir şekerdir. Sarı altıgenin izini sür.'],
-          ['GLUT1 şekeri alıyor','Glikoz, damar hücresinin zarını tek başına kolayca geçemez. GLUT1 adlı taşıyıcı biçim değiştirerek onu içeri bırakır.'],
-          ['Glikoz beyin tarafında','Öteki zardaki GLUT1 glikozu dışarı bırakır. Bu örnekte glikoz, çok olduğu taraftan az olduğu tarafa ilerler. Bu taşıma doğrudan ATP harcamaz.']
-        ],
-        [
-          ['Oksijen kanda','Kırmızı kan hücrelerinin taşıdığı oksijenin bir kısmı ayrılır. Sıvıda çözünmüş bir oksijen molekülünü takip et.'],
-          ['Oksijen zardan geçiyor','Oksijen küçük bir moleküldür. Glikozun kullandığı özel kapıya gerek duymadan damar hücresinin zarından geçebilir.'],
-          ['Oksijen beyin tarafında','Oksijen, kısmi basıncının yüksek olduğu kandan daha düşük olduğu dokuya doğru yayılır. Bu geçişin adı difüzyondur.']
-        ],
-        [
-          ['Büyük bir protein kanda','Albümin, kanda bulunan bir proteindir. Hücrelerin arasından geçip geçemediğine bak.'],
-          ['Aralık sıkıca kapalı','Damar hücreleri arasındaki sıkı bağlantılar albüminin buradan serbestçe geçmesini sınırlar.'],
-          ['Albümin kanda kaldı','Sağlıklı bariyerden beyne geçen albümin miktarı çok azdır. Bu örnekte seçtiğimiz protein damarın içinde kaldı.']
-        ]
-      ][m][s]
-    }
-  },
-  {
-    name:'ATP ve kreatin', icon:'Orbit', title:'Hücre ATP’yi nasıl yeniler?',
-    control:'Fosfokreatin yedeği', choices:['Var','Tükendi'],draw:energy,
-    lesson:'m-creatine', lessonTitle:'Kreatinin rolünü incele',
-    note:'Cr kreatini, P daireleri fosfat gruplarını gösterir. Şema tek bir aktarımı izler. Takviye almanın belleği güçlendireceği sonucunu buradan çıkaramayız.',
-    stages:['Pompayı çalıştır','Yedeği dene','Yenilenmeyi izle'],
-    explain(s,m){
-      return [
-        ['Üç fosfatlı ATP hazır','İyon pompası küçük yüklü parçacıkları zarın iki yanına taşır. Bunu yapmak için hücrenin enerji taşıyan ATP molekülünü kullanır.'],
-        ['ATP bir fosfatını bıraktı','Pompa çalıştı. ATP’den geriye iki fosfatlı ADP ve serbest bir fosfat kaldı.'],
-        m?['Hızlı yedek kullanılamadı','Fosfokreatin tükendiği için bu yolla ATP hemen yenilenemedi. Hücre başka yollarla, örneğin mitokondrilerde ATP üretmeye devam eder.']:
-        ['Yedekten bir fosfat geldi','Kreatin kinaz adlı enzim fosfokreatinden ADP’ye bir fosfat aktarır. Böylece ATP hızla yenilenir. Geriye kreatin kalır.'],
-        m?['Mitokondri ATP üretiyor','Hücre besinlerden aldığı enerjiyi kullanarak ADP ve fosfattan yeniden ATP yapabilir. Bu örnekte yedek henüz dolmadı.']:
-        ['Yedek yeniden doluyor','Enerji üretimi ihtiyacı karşıladığında, yeni üretilen ATP’den kreatine bir fosfat aktarılabilir. Böylece fosfokreatin yeniden oluşur.']
-      ][s]
-    }
-  },
-  {
-    name:'Nöroplastisite', icon:'Network',title:'Aynı haber farklı yanıt alabilir mi?',
-    control:'Bağlantı', choices:['Güçlensin','Aynı kalsın','Zayıflasın'],draw:plasticity,
-    lesson:'m-plasticity',lessonTitle:'Plastisiteyi öğren',
-    note:'Kesikli çizgi ilk yanıtı, turuncu çizgi yeni yanıtı gösterir. Çizgiler ve kapı sayıları temsili. Bir kişinin öğrenme kapasitesini ölçmez.',
-    stages:['Koşulu uygula','Aynı haberi gönder'],
-    explain(s,m){
-      if(!s) return ['İlk yanıtı gözle','Bir sinir hücresi diğerinden haber alınca küçük bir elektriksel yanıt oluşur. Sağdaki eğri bu yanıtın zamanla nasıl değiştiğini gösteriyor.']
-      return [
-        [
-          ['Yeni kapılar eklenebilir','Bazı hipokampus bağlantılarında uygun etkinlik, NMDA kanallarından kalsiyum girişini artırabilir. Bu, hücre yüzeyine ek AMPA kapıları gelmesine katkı sağlayabilir.'],
-          ['Yanıt büyüdü','Aynı haber bu kez daha fazla AMPA kanalını açabiliyor. Artış uzun süre korunursa buna uzun süreli güçlenme (LTP) denir.']
-        ],
-        [
-          ['Kapılar yerinde','Bu örnekte bağlantıyı değiştirecek koşullar oluşmuyor. Yüzeydeki AMPA kapılarının sayısı korunuyor.'],
-          ['Yanıt benzer kaldı','Aynı girişle benzer bir yanıt aldık. Turuncu eğri ilk eğrinin üzerinde. Her tekrar kalıcı bir değişim yaratmaz.']
-        ],
-        [
-          ['Bazı kapılar içeri alınabilir','Farklı bir etkinlik örüntüsü, bazı bağlantılarda yüzeydeki AMPA kanallarının hücre içine alınmasını sağlayabilir.'],
-          ['Yanıt küçüldü','Aynı haber daha az AMPA kanalını açabiliyor. Kalıcı azalmaya uzun süreli zayıflama (LTD) denir. Bu da öğrenmede rol oynayabilir.']
-        ]
-      ][m][s-1]
-    }
-  }
+ {
+  name:'Sinaps', icon:'Zap', title:'Haber diğer hücreye nasıl geçer?',
+  control:'Kalsiyum kanalı', choices:['Çalışıyor','Kapalı kalıyor'],
+  lesson:'m-binding', lessonTitle:'Reseptör nasıl çalışır?',
+  note:'Mavi noktalar kalsiyumu, turuncu altıgenler glutamatı gösterir. Kanalı kapalı tutup aynı sinyali yeniden gönder. Küçük keseye ne oluyor?',
+  probes:[
+    [73,47,'Gönderen','Uçtaki küçük keseler haberci taşır. Elektrik sinyali gelince üstteki bu sinir hücresi haber gönderebilir.'],
+    [622,50,'Kese','Küçük bir zar baloncuğu. İçindeki turuncu işaretler glutamat denen haberciyi gösteriyor.'],
+    [72,197,'Ca²⁺','Kalsiyum iyonu iki pozitif yük taşır. Sinir ucuna girdiğinde kesenin içindekileri bırakmasını tetikleyebilir.'],
+    [622,108,'Astrosit','Yakındaki bu destek hücresi aralıkta kalan glutamatı taşıyıcılarıyla toplar.'],
+    [537,346,'AMPA','Glutamatı tanıyan bir alıcıdır. Açıldığında küçük yüklü parçacıkların geçmesine izin verir.'],
+    [165,346,'Alan hücre','Alttaki hücre, habercinin açtığı kanallar sayesinde elektriksel bir yanıt verir.']
+  ],
+  actions:['Sinyali gönder','Keseyi aç','Yayılmayı izle','Kapıyı incele','Geri alımı izle'],
+  frames:[
+    [
+      ['Haber kesede bekliyor','Üstteki hücrenin küçük keseleri var. İçlerinde glutamat adlı haberciyi taşıyorlar. Mavi noktaları izle.','Sinaps, sinir hücresinin bir başka hücreyle iletişim kurduğu yerdir. Bu örnekte iki hücre arasında çok küçük bir boşluk var. Glutamat taşıyan keseye sinaptik vezikül denir.'],
+      ['Kalsiyum içeri giriyor','Elektrik sinyali bir kapı açıyor. Mavi kalsiyum iyonları içeri girince kese, hücrenin kenarına yaklaşıyor.','Aksiyon potansiyeli sinir ucuna gelince voltaja duyarlı kalsiyum kanallarının açılma olasılığı artar. Kanal çevresindeki kalsiyum artışı çok kısa sürer.'],
+      ['Kese açılıyor','Kesenin ince duvarı hücrenin dış zarıyla birleşiyor. İçindeki turuncu haberciler dışarı çıkıyor.','Kalsiyum, sinaptotagmin gibi algılayıcılara bağlanır. SNARE proteinlerinin katıldığı zar kaynaşması bir açıklık oluşturur. Bu yolla salgılamaya ekzositoz denir.'],
+      ['Haber aralığı geçiyor','Haberciler küçük boşlukta sağa sola yayılıyor. Bazıları alttaki hücrenin yeşil kapılarına tutunuyor.','Glutamat sinaptik aralıkta difüzyonla yayılır. Yüzeye ulaşan molekül, reseptörde uygun bir bağlanma yerine rastlarsa oraya geçici olarak tutunabilir.'],
+      ['Yeşil kapılar açılıyor','Glutamat tutununca AMPA kapısı açılabilir. Küçük sodyum iyonları içeri giriyor ve alttaki hücrenin elektrik durumu değişiyor.','AMPA kanalı açıldığında sodyum içeri, potasyum dışarı akabilir. Dinlenime yakın zar potansiyelinde net pozitif yük girişi genellikle depolarizasyona yol açar. Tek bir sinapsın yanıtı yeni bir sinyal başlatmaya yetmeyebilir.'],
+      ['Haber sona eriyor','Haberciler kapılardan ayrılıyor. Mor destek hücresi arada kalan glutamatı topluyor.','Astrositlerdeki yüksek afiniteli EAAT taşıyıcıları glutamatı hücre içine alır. Glutamatın bir kısmı glutamine çevrilerek nöronlara geri verilebilir. Geri alım ve difüzyon, sinyalin yayılmasını sınırlar.']
+    ],[
+      ['Bu kez kapı kapalı','Aynı elektrik sinyalini gönder. Mavi noktaların hücrenin içine geçip geçmediğine bak.','Yalnızca kalsiyum girişini değiştiriyoruz. Bu basitleştirilmiş deneyde kendiliğinden gerçekleşebilen küçük salımlar gösterilmiyor.'],
+      ['Kalsiyum dışarıda kaldı','Sinyal geldi ama kapı açılmadı. Mavi noktalar hâlâ hücrenin dışında.','Bu örnekte voltaja duyarlı kanaldan kalsiyum akımı yok. Böylece salımı başlatan yerel kalsiyum artışı oluşmuyor.'],
+      ['Kese kapalı kaldı','Kalsiyum girmeyince bu kese açılmıyor. Turuncu haberciler içeride kalıyor.','Hızlı salım için gereken kalsiyum sinyali olmadan örnekteki kesenin zarla kaynaşması tetiklenmiyor.'],
+      ['Aralıkta haberci yok','Turuncu haberciler üstteki hücrede kaldı. Alttaki hücreye ulaşamadılar.','Bu sinyal sırasında glutamat bırakılmadığı için örnekteki aralıkta glutamat derişimi artmıyor.'],
+      ['AMPA kapısı açılmadı','Haberciler tutunmadı. Bu kez yeşil kapılardan sodyum girmiyor.','Glutamatla açılan AMPA kanalından bu sinyale bağlı bir akım oluşmuyor. Başka sinapslar aynı hücreyi etkileyebilir.'],
+      ['İki deneyi karşılaştır','Kanalı “Çalışıyor” durumuna getir. Aynı sinyali bu kez baştan izle.','Burada karşılaştırılan değişken kalsiyum girişidir. Üstteki hücrenin etkinleşmesi tek başına alttaki hücrede yanıt oluşacağını garanti etmez.']
+    ]
+  ]
+ },
+ {
+  name:'Kan-beyin bariyeri', icon:'HeartPulse', title:'Kandan beyne ne geçebilir?',
+  control:'Madde', choices:['Glikoz','Oksijen','Albümin'],
+  lesson:'m-transport', lessonTitle:'Taşıyıcıları keşfet',
+  note:'Bir madde seç. Onu kandan başlayarak izle. Sonra maddeyi değiştir. Turuncu şeker, iki mavi küreyle gösterilen oksijen ve mor protein aynı yoldan geçebilir mi?',
+  probes:[
+    [67,37,'Kan','Kırmızı diskler alyuvarlardır. Damar içindeki sıvıda şekerler, proteinler ve çözünmüş gazlar da taşınır.'],
+    [288,194,'GLUT1','Şekeri bir taraftan alır, biçim değiştirip öbür tarafa bırakır. Hücrenin iki yüzünde ayrı taşıyıcılar var.'],
+    [622,175,'Endotel','Damarın içini döşeyen hücreler. Şekildeki mavi alan bu hücrelerden birinin içini gösteriyor.'],
+    [151,332,'Sıkı bağlantı','Komşu hücrelerin yan yana tutunduğu yer. Maddelerin aradan sızmasını sınırlar.'],
+    [605,350,'Beyin dokusu','Damar duvarının öbür yanında hücrelerin çevresini saran sıvı yer alır. Yeşil uzantılar astrosit adı verilen destek hücrelerine aittir.']
+  ],
+  actions:['Zara yaklaş','Hücreyi izle','Öteki zara git','Sonucu gör'],
+  frames:[
+    [
+      ['Şeker kanda','Glikoz bir çeşit şekerdir. Hücreler onu enerji elde etmek için kullanır. Turuncu altıgeni takip et.','Beyin kılcal damarlarını döşeyen endotel hücreleri sıkı bağlantılarla birbirine tutunur. Glikoz suda çözünür ve yağlı hücre zarından tek başına kolayca geçemez.'],
+      ['İlk taşıyıcı şekeri alıyor','Damarın iç yüzünde yeşil bir taşıyıcı var. Adı GLUT1. Şeker ona tutunuyor.','Kanın bulunduğu boşluğa lümen denir. Lümene bakan zardaki GLUT1 glikozu dışa dönük bağlanma cebine alır.'],
+      ['Şeker hücrenin içinde','Taşıyıcı biçim değiştirince şeker mavi hücrenin içine geçiyor. Hâlâ damar duvarının içindeyiz.','Bağlanma cebi önce kapanır, sonra hücrenin içine açılır. Bu, iki tarafı sürekli açık bir delik oluşturmadan madde taşıyan bir mekanizmadır. Endotel glikozun bir bölümünü kendisi de kullanabilir.'],
+      ['İkinci taşıyıcı devrede','Şimdi öteki yüzeydeki başka bir GLUT1 şekeri alıyor. Beyin tarafına doğru dönüyor.','Dokuya dönük yüzeye abluminal zar denir. Buradaki GLUT1, glikoz derişimi uygunsa hücre içinden doku sıvısına net geçişe aracılık eder.'],
+      ['Şeker beyin tarafında','Şeker iki zarı da geçti. Şimdi beyin hücrelerinin etrafındaki sıvıda. Oksijeni seçip yolunu karşılaştır.','GLUT1 kolaylaştırılmış difüzyon sağlar. Net akış derişim farkına bağlıdır ve taşıma doğrudan ATP tüketmez. Glikozun nörona alınmasında GLUT3 gibi başka taşıyıcılar görev alabilir.']
+    ],[
+      ['Oksijen kanda','İki mavi küre bir oksijen molekülünü gösteriyor. Kırmızı kan hücresinden ayrılan oksijenin nereye gittiğini izle.','Kandaki oksijenin çoğu alyuvarların içindeki hemoglobine bağlıdır. Oksijen ayrılınca plazmada çözünmüş olarak yayılabilir.'],
+      ['Oksijen ilk zara ulaşıyor','Küçük oksijen molekülü doğrudan hücre zarından geçebiliyor. Yeşil taşıyıcıyı kullanmıyor.','Oksijen küçük ve yüksüz bir moleküldür. Hücre zarının yağlı bölümünde çözünerek pasif difüzyonla geçebilir.'],
+      ['Oksijen hücrede yayılıyor','Mavi küreler sağa sola kıpırdıyor. Bu kısa yolculukta şeker taşıyıcısı gerekmiyor.','Tek bir molekül çok farklı yönlere hareket edebilir. Çok sayıda molekül birlikte ele alındığında net akış oksijenin kısmi basınç farkına bağlıdır.'],
+      ['İkinci zarı da geçiyor','Oksijen, damar hücresinin beyne bakan yüzüne ulaştı. Bu zardan da geçebiliyor.','Hücrenin her iki yüzündeki zar da gazların difüzyonuna izin verir. Bu geçiş doğrudan ATP tüketmez.'],
+      ['Oksijen beyin tarafında','Hücreler oksijeni enerji elde ederken kullanabilir. Şimdi mor proteinin yolunu izle.','Dokuda oksijen tüketimi kısmi basınç farkının sürmesine katkıda bulunur. Oksijen mitokondride elektron taşıma zincirinin son elektron alıcısıdır.']
+    ],[
+      ['Mor protein kanda','Bu büyük proteinin adı albümin. İki mavi hücrenin arasına yaklaştığında ne olduğuna bak.','Albümin kan plazmasında bulunur. Bazı maddelerin taşınmasına ve sıvının damar içinde tutulmasına yardım eder.'],
+      ['Aralık kapalı','Mavi hücreler birbirine sıkıca tutunuyor. Mor protein aradaki yoldan geçemiyor.','Sıkı bağlantılardaki klaudinler gibi proteinler hücreler arasındaki geçişi sınırlar. Bariyerin seçiciliğinde başka mekanizmalar da rol oynar.'],
+      ['Protein kanda kaldı','Şeker mavi hücrenin içine girebilmişti. Albümin ise hâlâ kanda.','Albümin, GLUT1’in taşıdığı bir madde değildir. Büyük ve suda çözünen bu protein endotel zarının yağlı kısmından serbestçe geçemez.'],
+      ['Öteki zara ulaşamadı','Mor proteini bir kez daha bul. Aşağıya geçmek yerine kanla birlikte yol alıyor.','Sağlıklı beyin kapillerinde büyük moleküllerin keseciklerle hücre boyunca taşınması da sınırlıdır. Bazı başka proteinler için seçici taşıma yolları bulunur.'],
+      ['Her madde aynı yolu kullanmaz','Bu örnekte albümin beyin tarafına geçmedi. Şekeri ve oksijeni de deneyebilirsin.','Sağlıklı bariyerden geçen albümin miktarı çok azdır. Burada tek bir örnek izleniyor. Bu çizim kesin bir geçirgenlik ölçümü vermez.']
+    ]
+  ]
+ },
+ {
+  name:'ATP ve kreatin', icon:'Orbit', title:'Hücre ATP’yi nasıl yeniler?',
+  control:'Fosfokreatin yedeği', choices:['Var','Tükendi'],
+  lesson:'m-creatine', lessonTitle:'Kreatinin rolünü incele',
+  note:'P harfi bir fosfat grubunu gösteriyor. Turuncu fosfatın hangi moleküle geçtiğine bak. Bu deney takviyelerin belleğe etkisini ölçmez.',
+  probes:[
+    [139,170,'Mitokondri','Hücre içinde besinlerden gelen enerjinin ATP üretiminde kullanıldığı yapılardan biri.'],
+    [566,189,'İyon pompası','Bu pompa bir ATP kullanarak üç sodyum iyonunu dışarı, iki potasyum iyonunu içeri taşır.'],
+    [111,365,'ATP ve ADP','ATP üç fosfat taşır. Birini aktarınca geriye iki fosfatlı ADP kalır.'],
+    [564,365,'Kreatin','Kreatin fosfat alırsa fosfokreatin olur. Gerekince bu fosfatı ADP’ye aktararak ATP yenilenmesine yardım eder.']
+  ],
+  actions:['Pompayı çalıştır','Yedeği dene','Yedeği incele','ATP’yi yenile'],
+  frame(s,m){return [
+    ['Üç fosfatlı ATP hazır','Sol alttaki P harflerini say. ATP, hücrenin pompasını çalıştırırken kullandığı moleküldür.','Na⁺/K⁺ pompası hücre zarında bulunur. Sodyum ve potasyum derişim farklarını korumak için ATP hidrolizinden yararlanır.'],
+    ['Pompa çalışıyor','Pompa küçük parçacıkları zarın iki yanına taşıyor. ATP’den iki fosfatlı ADP ve serbest bir fosfat kalıyor.','ATP bir fosfatını pompaya aktarır. Pompanın biçim değişiklikleriyle üç sodyum dışarı, iki potasyum içeri taşınır. Bir döngü sonunda fosfat serbest kalır.'],
+    m?['Hızlı yedek kalmadı','Kreatine bağlı fosfat yok. Bu yoldan ATP hemen yenilenemiyor.','Fosfokreatin azaldığında bu depodan ATP yenileme kapasitesi azalır. Glikoliz ve mitokondride ATP sentezi gibi başka süreçler devam edebilir.']:
+    ['Yedek fosfat geliyor','Kreatinde duran turuncu fosfat ADP’ye geçiyor. Üçüncü fosfatı alan ADP yeniden ATP oluyor.','Kreatin kinaz, fosfokreatin ile ADP arasındaki fosfat aktarımını hızlandırır. Böylece geçici olarak artan ATP ihtiyacının bir kısmı karşılanır.'],
+    m?['Serbest fosfat hâlâ burada','Ortada duran turuncu fosfatı bul. Hücre onu ATP yapmak için kullanabilir.','Serbest inorganik fosfatın ADP ile birleştirilmesi enerji gerektirir. Burada hızlı fosfokreatin desteğinin bulunmadığı örneği izliyoruz.']:
+    ['Yedek yeniden doluyor','İhtiyaç azalınca ATP bir fosfatını kreatine geri verebilir. Kreatin bu parçayı yeniden taşır.','Kreatin kinaz tepkimesi tersinirdir. Burada fosfat aktarımını görebilmek için tepkimeler tek tek gösterilir. Canlı hücrede çok sayıda ATP molekülü aynı anda kullanılır ve üretilir.'],
+    ['Hücre yeniden ATP yapıyor','Hücre besinlerden enerji alıyor. ADP ile serbest fosfatı birleştirip ATP yapıyor.','Mitokondride besinlerden gelen elektronların aktarımı proton farkı oluşturur. ATP sentaz bu farktan yararlanarak ADP ve inorganik fosfattan ATP yapar.']
+  ][s]}
+ },
+ {
+  name:'Nöroplastisite', icon:'Network', title:'Aynı haber farklı yanıt alabilir mi?',
+  control:'Bağlantı', choices:['Güçlensin','Aynı kalsın','Zayıflasın'],
+  lesson:'m-plasticity', lessonTitle:'Plastisiteyi öğren',
+  note:'Kesikli çizgi ilk yanıtı, turuncu çizgi yeni yanıtı gösterir. Örnek eğriler ve kapı sayıları bir kişinin öğrenme kapasitesini ölçmez.',
+  probes:[
+    [197,35,'Aynı girdi','Karşılaştırmak için her denemede eşit sayıda haberci gösteriyoruz.'],
+    [128,356,'AMPA','Hücre yüzeyindeki yeşil kapılardır. Haberciler tutununca açılabilirler.'],
+    [553,56,'Hücre yanıtı','Yukarı doğru yükselen eğri hücrenin elektriksel yanıtını gösteriyor. İki eğriyi karşılaştır.']
+  ],
+  actions:['Koşulu uygula','Haberi gönder','Yanıtı ölç'],
+  frame(s,m){return [
+    ['İlk yanıtı gözle','İki yeşil kapı var. Kesikli çizgi bu hücrenin bir habere verdiği ilk yanıtı gösteriyor.','Sinapsın aynı girişe verdiği yanıt değişebilir. Burada hipokampustaki bazı uyarıcı sinapslarda görülen mekanizmalardan biri incelenir.'],
+    [
+      ['Yeni kapılar ekleniyor','Hücrenin içinden gelen iki kapı daha yüzeye katılıyor. Yüzeyde kaç kapı oldu?','Bazı bağlantılarda NMDA kanallarından kalsiyum girişi hücre içi sinyalleri başlatır. Bu süreç sinapsta daha fazla AMPA reseptörünün yer almasına katkı sağlayabilir.'],
+      ['Kapılar yerinde','İki yeşil kapı da hücrenin yüzeyinde kaldı. Aynı haberi yeniden gönderebilirsin.','Her tekrar bağlantıda kalıcı değişim oluşturmaz. Etkinliğin zamanı, sıklığı ve hücrenin durumu sonucu etkiler.'],
+      ['Bir kapı içeri alınıyor','Bir yeşil kapı hücrenin içine doğru gidiyor. Yüzeyde bir tane kaldı.','Bazı etkinlik örüntüleri AMPA reseptörlerinin endositozla hücre içine alınmasına yol açabilir.']
+    ][m],
+    ['Aynı haber yeniden geliyor','Turuncu haberciler yeşil kapılara ulaşıyor. Bu kez çizginin ne kadar yükseleceğine bak.','Giriş sabit tutulurken hacim, reseptör sayısı ve iyon akımı gibi değişkenler hücre yanıtını etkileyebilir. Örnekte yalnızca yüzeydeki AMPA sayısı değiştiriliyor.'],
+    [
+      ['Yanıt büyüdü','Turuncu çizgi daha yukarı çıktı. Artış uzun süre korunursa buna uzun süreli güçlenme denir.','Uzun süreli güçlenme LTP olarak kısaltılır. Bu örnek tek bir sinaptik mekanizmayı gösterir. Bir becerinin ne kadar gelişeceğini buradan hesaplayamayız.'],
+      ['Yanıt benzer kaldı','Turuncu çizgi kesikli çizginin üzerine geldi. Bu örnekte yanıtın büyüklüğü değişmedi.','İki yanıtın aynı görünmesi bu deney koşulunda belirgin değişim saptanmadığını gösterir. Gerçek deneylerde karşılaştırma için tekrarlı ölçüm yapılır.'],
+      ['Yanıt küçüldü','Turuncu çizgi daha aşağıda kaldı. Azalma uzun süre korunursa buna uzun süreli zayıflama denir.','Uzun süreli zayıflama LTD olarak kısaltılır. Bağlantıların zayıflaması da öğrenme ve sinir ağlarının yeniden düzenlenmesinde rol oynayabilir.']
+    ][m]
+  ][s]}
+ }
 ]
 
-export function mountLab(panel,stage,selectLesson){
-  let current=0, condition=0, step=0
-  // Keep listeners on our own nodes, since the host reuses panel and stage.
-  panel.innerHTML=`<div class="lab-panel">
-    <h2 class="lab-title">Laboratuvar</h2>
-    <div class="lab-list" role="group" aria-label="Deney seç">
-      ${experiments.map(exp=>`<button type="button">${ico(exp.icon,21)}<span>${exp.name}</span>${ico('ChevronRight',17)}</button>`).join('')}
-    </div>
-    <h2>Şemayı okurken</h2><p></p>
-    <button type="button" class="lab-lesson btn">${ico('BookOpen')}<span></span>${ico('ArrowUpRight',17)}</button>
-  </div>`
-  stage.innerHTML=`<div class="lab-stage">
-    <div class="lab-content">
-      <label class="lab-mobile">Deney seç
-        <select>${experiments.map(exp=>`<option>${exp.name}</option>`).join('')}</select>
-      </label>
-      <h1></h1>
-      <div class="lab-choice" role="group"><span></span><div></div></div>
-      <figure>
-        <div class="lab-art"></div>
-        <figcaption aria-live="polite" aria-atomic="true"><strong></strong><p></p></figcaption>
-      </figure>
-      <div class="lab-actions">
-        <button type="button" class="btn lab-back" aria-label="Önceki adım">${ico('ArrowLeft')}</button>
-        <span class="lab-count"></span>
-        <button type="button" class="primary lab-next"></button>
-      </div>
-    </div>
-  </div>`
-  const $=key=>stage.querySelector('.lab-stage '+key)
-  const buttons=panel.querySelectorAll('.lab-list button')
-  const menu=$('select'), next=$('.lab-next'), prev=$('.lab-back')
-  const choices=$('.lab-choice div')
-  const show=()=>{
-    const exp=experiments[current]
-    const [label,explanation]=exp.explain(step,condition)
-    const end=step===exp.stages.length
-    const counter=`${step+1} / ${exp.stages.length+1}`
-    for(const [i,btn] of Array.from(choices.children).entries())btn.setAttribute('aria-pressed',i===condition)
-    $('.lab-art').innerHTML=`<svg role="img" viewBox="0 0 560 320"><title>${exp.name}. ${exp.choices[condition]}. ${label}.</title>${exp.draw(step,condition)}</svg>`
-    $('figcaption strong').textContent=label
-    $('figcaption p').textContent=explanation
-    $('.lab-count').textContent=counter
-    if(step===0&&document.activeElement===prev)next.focus({preventScroll:true})
-    prev.disabled=step===0
-    next.innerHTML=end?`${ico('RotateCcw')}Başa dön`:`${exp.stages[step]}${ico('ArrowRight')}`
-  }
-  function select(index){
-    current=index
-    condition=step=0
-    const exp=experiments[index]
-    buttons.forEach((btn,i)=>btn.setAttribute('aria-pressed',i===index))
-    menu.selectedIndex=index
-    panel.querySelector('.lab-panel p').textContent=exp.note
-    panel.querySelector('.lab-lesson span').textContent=exp.lessonTitle
-    $('h1').textContent=exp.title
-    $('.lab-choice span').textContent=exp.control
-    $('.lab-choice').setAttribute('aria-label',exp.control)
-    choices.replaceChildren(...exp.choices.map((label,i)=>{
-      const button=document.createElement('button')
-      button.type='button'
-      button.textContent=label
-      button.addEventListener('click',()=>{
-        if(i===condition)return
-        condition=i
-        show()
-      })
-      return button
-    }))
-    stage.scrollTop=0
-    show()
-  }
-  buttons.forEach((btn,i)=>btn.addEventListener('click',()=>select(i)))
-  menu.addEventListener('change',()=>select(menu.selectedIndex))
-  prev.addEventListener('click',()=>{if(step>0)step--;show()})
-  next.addEventListener('click',()=>{step=(step+1)%(experiments[current].stages.length+1);show()})
-  panel.querySelector('.lab-lesson').addEventListener('click',()=>selectLesson(experiments[current].lesson))
-  select(0)
+export function mountLab(panel,stage,selectLesson,index=0,onSelect=()=>{}){
+ const cleanup=new AbortController()
+ const on=(el,event,fn)=>el.addEventListener(event,fn,{signal:cleanup.signal})
+ const reduced=matchMedia('(prefers-reduced-motion: reduce)')
+ let current,exp,mode=0,t=0,stop=0,step=-1,probe=-1,rate=1,frame=0,last=0
+ panel.innerHTML=`<div class="lab-panel">
+  <h2 class="lab-title">Laboratuvar</h2>
+  <div class="lab-list" role="group" aria-label="Deney seç">
+   ${experiments.map(exp=>`<button type="button">${ico(exp.icon,21)}<span>${exp.name}</span>${ico('ChevronRight',17)}</button>`).join('')}
+  </div>
+  <h2>Bir de sen dene</h2><p class="lab-note"></p>
+  <button type="button" class="lab-lesson btn">${ico('BookOpen')}<span></span>${ico('ArrowUpRight',17)}</button>
+  <p class="lab-tip">Bir etikete dokunarak hareketi durdurabilir ve o parçanın görevini öğrenebilirsin. Boyutlar ve süreler anlatım için değiştirildi.</p>
+ </div>`
+ stage.innerHTML=`<div class="lab-stage"><div class="lab-content">
+  <label class="lab-mobile">Deney seç<select>${experiments.map(exp=>`<option>${exp.name}</option>`).join('')}</select></label>
+  <h1></h1>
+  <div class="lab-options">
+   <div class="lab-choice" role="group"><span></span><div></div></div>
+   <button type="button" class="lab-3d btn" hidden aria-pressed="false">${ico('Box',17)}3B</button>
+  </div>
+  <figure>
+   <div class="lab-art">
+    <canvas width="1440" height="780" role="img"></canvas>
+    <canvas class="lab-volume" tabindex="0" hidden aria-label="Üç boyutlu damar duvarı. Ok tuşlarıyla döndür, artı ve eksiyle yakınlığı değiştir."></canvas>
+    <svg viewBox="0 0 720 390" class="lab-leads" aria-hidden="true" hidden></svg>
+    <div class="lab-tags" role="group" aria-label="Parçaları incele"></div>
+   </div>
+   <div class="lab-orbit" hidden>
+    <span>${ico('Orbit',17)}Sürükle ve döndür</span>
+    <button type="button" aria-label="Uzaklaştır">${ico('Minus',17)}</button>
+    <button type="button" aria-label="Yakınlaştır">${ico('Plus',17)}</button>
+    <button type="button" aria-label="Bakışı sıfırla">${ico('Focus',17)}</button>
+   </div>
+   <div class="lab-controls">
+    <button type="button" class="lab-play"></button>
+    <input type="range" class="lab-time" min="0" step=".01" value="0" aria-label="Deneyde ilerle veya geri sar">
+    <button type="button" class="lab-repeat" aria-label="Bu adımı yeniden oynat" title="Bu adımı yeniden oynat">${ico('RotateCcw',18)}</button>
+    <button type="button" class="lab-speed"></button>
+   </div>
+   <figcaption aria-live="polite" aria-atomic="true"><strong></strong><p></p></figcaption>
+  </figure>
+  <div class="lab-actions">
+   <button type="button" class="btn lab-back" aria-label="Önceki adım">${ico('ArrowLeft')}</button>
+   <span class="lab-count"></span>
+   <button type="button" class="primary lab-next"></button>
+  </div>
+  <details class="lab-more"><summary>Nasıl çalışıyor?</summary><p></p></details>
+ </div></div>`
+ const $=key=>stage.querySelector('.lab-stage '+key)
+ const tabs=panel.querySelectorAll('.lab-list button')
+ const menu=$('select'), next=$('.lab-next'), prev=$('.lab-back'), choices=$('.lab-choice div')
+ const canvas=$('canvas'),tags=$('.lab-tags'), play=$('.lab-play'),slider=$('.lab-time'),speed=$('.lab-speed')
+ const toggle=$('.lab-3d'), orbit=$('.lab-orbit'), volume=$('.lab-volume'), leaders=$('.lab-leads')
+ let model,gl,spatial=false
+ function switchView(active){
+   spatial=active
+   canvas.hidden=active
+   volume.hidden=orbit.hidden=!active
+   leaders.toggleAttribute('hidden',!active)
+   toggle.setAttribute('aria-pressed',active)
+   toggle.title=active?'Kesite dön':'Üç boyutlu modeli göster'
+   if(active)model.resize()
+ }
+ function fallback(){
+   switchView(false)
+   gl=null
+   toggle.hidden=true
+   drawLab(canvas,current,mode,t)
+ }
+ function toggleView(){
+   try{
+     if(!model)model=createBarrier(volume,gl,leaders)
+     switchView(!spatial)
+     show(true)
+   }catch(error){
+     console.warn('3B görünüm açılamadı.',error.message)
+     fallback()
+   }
+ }
+ on(toggle,'click',toggleView)
+ on(volume,'webglcontextlost',fallback)
+ const [out,into,reset]=orbit.querySelectorAll('button')
+ on(out,'click',()=>model.zoom(1/1.2))
+ on(into,'click',()=>model.zoom(1.2))
+ on(reset,'click',()=>model.reset())
+ const end=()=>exp.actions.length
+ function updatePlay(){
+   const done=exp&&t>=end()
+   const name=frame?'Duraklat':done?'Yeniden oynat':'Oynat'
+   play.setAttribute('aria-label',name)
+   play.title=name
+   play.innerHTML=ico(frame?'Pause':done?'RotateCcw':'Play',18)
+ }
+ function pause(){
+   if(frame)cancelAnimationFrame(frame)
+   frame=last=0
+   updatePlay()
+ }
+ function show(force=false){
+   if(spatial)model.draw(t,mode)
+   else drawLab(canvas,current,mode,t)
+   slider.value=t
+   slider.style.setProperty('--fill',(t/end()*100)+'%')
+   // Move the text only once per stop so screen readers can follow along.
+   const k=Math.floor(t+.32)
+   if(!force&&k===step)return
+   step=k
+   const [title,caption,detail]=exp.frame?exp.frame(step,mode):exp.frames[mode][step]
+   const item=exp.probes[probe]
+   const counter=(step+1)+' / '+(end()+1)
+   canvas.setAttribute('aria-label',exp.name+'. '+exp.choices[mode]+'. '+title+'. '+caption)
+   $('figcaption strong').textContent=item?item[2]:title
+   $('figcaption p').textContent=item?item[3]:caption
+   $('.lab-more p').textContent=detail
+   $('.lab-count').textContent=counter
+   slider.setAttribute('aria-valuetext',counter+' · '+title)
+   Array.from(tags.children).forEach((b,i)=>b.setAttribute('aria-pressed',i===probe))
+   if(step===0&&document.activeElement===prev)next.focus({preventScroll:true})
+   prev.disabled=step===0
+   next.innerHTML=step===end()?ico('RotateCcw')+'Başa dön':exp.actions[step]+ico('ArrowRight')
+ }
+ function tick(timestamp){
+   if(!canvas.isConnected||stage.hidden||cleanup.signal.aborted){pause();return}
+   const elapsed=last?timestamp-last:0
+   if(last&&elapsed<1000/36){frame=requestAnimationFrame(tick);return}
+   last=timestamp
+   t=Math.min(stop,t+Math.min(130,elapsed)*rate/3400)
+   show()
+   if(t>=stop)pause()
+   else frame=requestAnimationFrame(tick)
+ }
+ function run(to){
+   pause()
+   probe=-1
+   stop=to
+   if(t>=end())t=0
+   show(true)
+   frame=requestAnimationFrame(tick)
+   updatePlay()
+ }
+ function seek(time){
+   pause()
+   probe=-1
+   t=Math.max(0,Math.min(end(),time))
+   show(true)
+   updatePlay()
+ }
+ function select(k){
+   pause()
+   current=k
+   onSelect(k)
+   if(k===1&&gl===undefined){
+     try{gl=volume.getContext('webgl2',{antialias:true,alpha:true})}
+     catch{gl=null}
+   }
+   toggle.hidden=k!==1||!gl
+   switchView(false)
+   exp=experiments[k]
+   probe=-1
+   t=mode=0
+   menu.selectedIndex=k
+   tabs.forEach((button,i)=>button.setAttribute('aria-pressed',i===k))
+   panel.querySelector('.lab-note').textContent=exp.note
+   panel.querySelector('.lab-lesson span').textContent=exp.lessonTitle
+   $('h1').textContent=exp.title
+   $('.lab-choice span').textContent=exp.control
+   $('.lab-choice').setAttribute('aria-label',exp.control)
+   choices.innerHTML=exp.choices.map((name,i)=>`<button type="button" aria-pressed="${i===0}">${name}</button>`).join('')
+   tags.innerHTML=exp.probes.map(([x,y,name])=>`<button type="button" style="left:${x/7.2}%;top:${y/3.9}%">${name}</button>`).join('')
+   $('.lab-more').open=false
+   slider.max=end()
+   stage.scrollTop=0
+   seek(0)
+   if(k===1&&gl)toggleView()
+   if(!reduced.matches&&!document.hidden)run(end())
+ }
+ function updateSpeed(){
+   speed.textContent=rate===1?'1×':'0,5×'
+   speed.setAttribute('aria-label',rate===1?'Yarı hızda oynat':'Normal hızda oynat')
+   speed.title=speed.getAttribute('aria-label')
+ }
+ tabs.forEach((btn,i)=>on(btn,'click',()=>select(i)))
+ on(menu,'change',()=>select(menu.selectedIndex))
+ on(choices,'click',e=>{
+   const i=Array.from(choices.children).indexOf(e.target)
+   if(i<0||i===mode)return
+   mode=i
+   probe=-1
+   Array.from(choices.children).forEach((b,j)=>b.setAttribute('aria-pressed',j===i))
+   show(true)
+ })
+ on(tags,'click',e=>{
+   const i=Array.from(tags.children).indexOf(e.target)
+   if(i<0)return
+   pause()
+   probe=probe===i?-1:i
+   show(true)
+ })
+ on(play,'click',()=>frame?pause():run(end()))
+ on($('.lab-repeat'),'click',()=>{
+   const goal=Math.max(1,Math.ceil(t))
+   seek(goal-1)
+   run(goal)
+ })
+ on(slider,'input',()=>seek(Number(slider.value)))
+ on(slider,'keydown',event=>{
+   const dir={ArrowRight:1,ArrowUp:1,ArrowLeft:-1,ArrowDown:-1}[event.key]
+   if(!dir)return
+   event.preventDefault()
+   seek(t+dir*(event.shiftKey?1:.1))
+ })
+ on(speed,'click',()=>{rate=rate===1 ? .5 : 1;updateSpeed()})
+ on(prev,'click',()=>seek(step-1))
+ on(next,'click',()=>{
+   if(step===end())seek(0)
+   else if(reduced.matches)seek(step+1)
+   else run(step+1)
+ })
+ on($('.lab-more'),'toggle',()=>{if($('.lab-more').open)pause()})
+ on(panel.querySelector('.lab-lesson'),'click',()=>{pause();selectLesson(exp.lesson)})
+ on(document,'visibilitychange',()=>{if(document.hidden)pause()})
+ on(reduced,'change',()=>{if(reduced.matches)pause()})
+ updateSpeed()
+ select(Number.isInteger(index)&&experiments[index]?index:0)
+ return ()=>{cleanup.abort();if(frame)cancelAnimationFrame(frame);frame=0;model?.dispose();gl?.getExtension('WEBGL_lose_context')?.loseContext()}
 }

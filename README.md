@@ -1,8 +1,8 @@
 # Nöroanatomi
 
-[3B atlası aç](https://kaansavukduran.github.io/neuroanatomy/) · [Uygulamayı indir](https://github.com/kaansavukduran/neuroanatomy/releases/tag/v0.2.1) · [Geliştirme planı](docs/superpowers/plans/2026-12-15-neuroanatomy.md)
+[3B atlası aç](https://kaansavukduran.github.io/neuroanatomy/) · [Uygulamayı indir](https://github.com/kaansavukduran/neuroanatomy/releases/tag/v0.3.0) · [Geliştirme planı](docs/superpowers/plans/2026-12-15-neuroanatomy.md)
 
-Kırmızı bir topun görüntüsünün gözden beyne nasıl ulaştığını dinle. Beyni döndür, bir bölgeye dokun ve onunla birlikte çalışan yapıları bul. 0.2.1 sürümünde 19 ünite, 112 Türkçe ders, 336 adım, 112 açıklamalı soru ve 493 yapay ses kaydı var. Çocuklarla birlikte kullanımda yetişkin eşliği önerilir.
+Kırmızı bir topun görüntüsünün gözden beyne nasıl ulaştığını dinle. Beyni döndür, bir bölgeye dokun ve onunla birlikte çalışan yapıları bul. 0.3.0 sürümünde 12 basamakta 112 Türkçe ders ve ardından 43 klinik vaka var. Bu iki bölüm toplam 465 adım ve 155 açıklamalı soru içerir. Ayrıca 42 yapının kendi kısa örneğini ve 493 yapay ses kaydını bulabilirsin. Çocuklarla birlikte kullanımda yetişkin eşliği önerilir.
 
 ![Uygulamada sesli keşif ve 3B atlas](docs/atlas.png)
 
@@ -10,10 +10,12 @@ Kırmızı bir topun görüntüsünün gözden beyne nasıl ulaştığını dinl
 
 1. **3B Atlas** açıldığında **Dinle** ve **Sonraki adım** düğmeleriyle 11 adımlık turu izle. İlk kez Dinle’ye basınca adımları değiştirdikçe yeni metin okunur. Durdur ile sesi kesebilirsin. Turun sonunda görme bölgesini bul. **Lobu bul** ile görme, işitme, dokunma ve hareket görevlerini çöz. Fare veya parmakla sürükleyerek döndür, iki parmakla ya da artı ve eksiyle yakınlaştır.
 2. Bir etiketi, beyin yüzeyini veya listedeki adı seç. **Bağlantılar** ve **Alıştırma** bölümlerini aç. **Katmanlar → İç yapılar** ile derine bak. **Ayır** bir eğitim şemasıdır. Bütün beyni ayırınca gözler ve görme sinirleri birlikte hareket eder. **Göz** etiketine dokunarak kesite geçebilirsin. Ayrı dokuların cerrahi olarak çıkarılmasını göstermez. WebGL 2 açılmazsa aynı modelin sabit ve tıklanabilir görünümü kullanılır.
-3. **Dersler → İlk derse başla** ile bir konu aç. **Keşif**, **Temel** ve **Tıp** aynı basamağın farklı açıklamalarıdır. Doğru cevap verdiğinde ders tamamlanır. Keşif ve soru sesleri pakete dahildir. İleri metinlerde cihazın yerel Türkçe sesi gerekir.
-4. **Sinir yolları** bölümünde görme, işitme, ince dokunma, ağrı ve sıcaklık, el hareketi, denge, koku veya tat yolunu seç. Şemadaki sayılar sırayı, kesikli çizgiler ek yolları gösterir. Şemalar liflerin gerçek üç boyutlu izleri değildir.
-5. **Laboratuvar** bölümünde sinaps, kan-beyin bariyeri, ATP ve kreatin ile nöroplastisite deneylerinde koşulu değiştir. Sayısal tedavi etkisi hesaplanmaz.
+3. **Dersler → İlk derse başla** ile bir konu aç. **Keşif**, **Temel** ve **Tıp** aynı basamağın farklı açıklamalarıdır. Doğru cevap verdiğinde ders tamamlanır. 112 dersin keşif ve soru sesleri pakete dahildir. Klinik vakalarda ve ileri metinlerde cihazın yerel Türkçe sesi gerekir.
+4. **Sinir yolları** bölümünde görme, işitme, ince dokunma, ağrı ve sıcaklık, el hareketi, denge, koku veya tat yolunu seç. Şemadaki bir sayıya dokunarak o durağa atla. Sayılar sırayı, kesikli çizgiler ek yolları gösterir. Şemalar liflerin gerçek üç boyutlu izleri değildir.
+5. **Laboratuvar** bölümünde sinaps, kan-beyin bariyeri, ATP ve kreatin ile nöroplastisite deneylerinde koşulu değiştir. Durdur, yarı hıza geç, zaman çizgisini ileri geri sürükle ve bir yapıya dokun. [Kan-beyin bariyerinde](https://kaansavukduran.github.io/neuroanatomy/#lab/bariyer) glikoz, oksijen ve albümini sırayla seç.
 6. Modelin hemen üstündeki **Kadın**, **Erkek**, **Trans kadın** veya **Trans erkek** seçeneğine dokun. Başlangıçta karşılaştırma açılır. Dersteysen **5 yapıyı incele** düğmesini kullan. Talamusa dokun ve grubu değiştir. Sol ve sağ hacimler modelin altında görünür. **Tüm beyin** seçimi korur, **Genel** ölçüm katmanını kapatır. Seçim yalnız oturumda tutulur. **Gruplar** ile çalışma yöntemini okuyabilirsin.
+7. **Dersler → MR kesitleri** içinde **Koronal → Yapıları boya** yolunu izle. İki talamusu karşılaştır. **Tıp vakaları** ile gözlemden yola çıkıp sinir yolunu bulmayı dene.
+8. **Sandbox → Etkinlik ekle** ile okuma, spor veya başka bir etkinliği seç. Süreyi, miktarı ve sıklığı değiştir. Telefonda **Sonuçları gör** düğmesine dokun.
 
 Klavyeyle Tab ve Enter kullan. Model odaktayken oklar döndürür. E ayırır, L etiketleri, C doku rengini, I seçili bölgeyi değiştirir, R görünümü sıfırlar. Ctrl+K veya ⌘K aramayı açar. Escape diyalogdan veya ayrıntıdan çıkar. Kaydırma çubukları görünmez. Dokunma, tekerlek ve klavyeyle metinlerin devamına erişebilirsin.
 
@@ -37,9 +39,36 @@ Klavyeyle Tab ve Enter kullan. Model odaktayken oklar döndürür. E ayırır, L
 
 [Manzouri ve Savic, Tablo 4](https://pmc.ncbi.nlm.nih.gov/articles/PMC6677918/#bhy090TB5) 207 yetişkinin kaudat çekirdek, putamen, talamus, hipokampus ve amigdala hacimlerini verir. Her iki tarafta ayrı ayrı ölçülen hacimler karşılaştırma görünümünde ortak şablona uygulanır. Her grupta aynı biçimi ve kamera ölçeğini koruruz. Bu çalışmadan dört ayrı ortalama beyin yüzeyi elde edilemez. Cis kadın ve cis erkek grupları için iki alt grubun kişi sayılarıyla ağırlıklandırılan yaklaşık ortalamaları kullanılır. [Veri ve yorum sınırları](docs/volumeStudy.md) · [Yüzey üretimi](public/licenses/VOLUMES.md)
 
+## Hücrelerin arasında
+
+[Kan-beyin bariyerini aç](https://kaansavukduran.github.io/neuroanatomy/#lab/bariyer). WebGL 2 destekli cihazda üç boyutlu modeli döndürebilirsin. Glikozu iki taşıyıcı boyunca izle. Sonra zamanı geri alıp **Oksijen** ve **Albümin** ile karşılaştır. **3B** düğmesi, zamanı koruyarak hareketli kesit görünümüne geçer. Modeldeki hareket, ölçek ve süreler öğretim içindir.
+
+![Damar duvarı, GLUT1 ve glikoz geçişi](docs/bariyer.png)
+
+## Gözlemden klinik soruya
+
+[Öğrenme yolunda](https://kaansavukduran.github.io/neuroanatomy/#dersler) ilk hedef topu yakalamak. Sonra yönleri, hücreleri, reseptörleri, enerji kullanımını, nöroplastisiteyi, duyuları ve hareketi incele. Her basamağın sonunda **Bir de sen dene** görevi var. [Kaynak rehberi](docs/curricula.md) Duke, UBC ve diğer eğitim programlarındaki hedeflerle kitaplardan erişilebilen bölümleri ve dizinleri gösterir.
+
+[43 klinik örnek](https://kaansavukduran.github.io/neuroanatomy/#tip) dört grupta ilerler. Kesitler ve kanlanmadan omurilik ve beyin sapına, duyu yolları ve reflekslerden [üst düzey devrelere](docs/medCircuits.md) geç. Her kurgu örnekte tıp açıklamasını ayrıca açabilirsin. Modeldeki işaret devre üzerinde yön bulmana yardım eder. Gerçek bir hastanın lezyonunu göstermez. Tamamlanan ders ve vaka sayıları ayrı tutulur.
+
+[114 MR kesiti](https://kaansavukduran.github.io/neuroanatomy/#mr) ile üç yönden bak. Bir noktayı veya listeden bir yapıyı seç. Ok tuşları görüntü üzerindeki işaretçiyi taşır. Yön değiştirince en yakın kesit açılır. Model ve MR aynı FreeSurfer ortalama şablonuna dayanır. [Kesitler ve etiketler nasıl üretildi?](public/licenses/SLICES.md)
+
+![Bir koronal kesit ve 3B konumu](docs/mr.png)
+
+## Alışkanlıkları karşılaştır
+
+[Sandbox](https://kaansavukduran.github.io/neuroanatomy/#sandbox) aynı plana eklenebilen 17 etkinlik sunar. Zaman çizgisini 1 gün ile 10 yıl arasında sürükle veya yıl, ay, gün gir. Örneğin 1 Ocak 2026’dan başlayıp 6 yıl 3 ay 14 gün boyunca her gün 1 Sudoku çözmek, tam devamla 2.296 bulmaca eder. Sıklık her etkinlik için ayrı, devamlılık tüm plan için ortaktır. Planı bu sekme açıkken düzenleyebilirsin.
+
+- **Beyinde** ile ilgili bölgeleri keşfet. **Üç yeri hatırla** alıştırmasında sayıları gizle ve işaretli karelere aynı sırada dokun. Yalnız o turda doğru sırada seçtiğin kareler sayılır.
+- **Zaman** farklı sürelerde birikecek etkinliği gösterir. **Tüm plan** ortak bölgeleri ve miktarları listeler. **Araştırma** sekmesinde katılımcıları, ölçüm süresini ve sonucu incele. [Bulguları yorumlama rehberi](docs/evidence.md).
+- **Besin matriksi** içinde 10 besinden ikisini seç. Porsiyonlara göre yedi içeriği karşılaştır. Örneklerdeki EPA ve DHA miktarları ve diğer takviye kayıtları kişisel doz önerisi değildir. Takviye senaryoları yetişkinlere yöneliktir. Çocuklar için kullanılmamalıdır.
+- Uygulama kişisel IQ, bellek, nöroplastisite veya doku büyümesi tahmini üretmez. Aynı bölgeye katılan iki görevin etkisi toplanamaz. Zaman ve miktar değiştiğinde bir çalışmanın yayımlanmış sonucu değişmez.
+
+![Örnek etkinlik, süre ve ilgili beyin bölgesi](docs/sandbox.png)
+
 ## Kapsam ve kanıt sınırı
 
-19 ünite günlük keşif, yönler ve gelişim, omurilik ve duyu, hareket, kafa sinirleri, iç organlar, bellek ve dil, damarlar ve kesitler, hücre ve sinyal, sinaps ve reseptörler, bariyer ve enerji, öğrenme ve plastisite, göz, görme devreleri ve dört lobun alt bölgelerini kapsar. Derslerde 120 farklı okuma bağlantısı vardır. Uygulama, tıp eğitimi için başlangıç ve tekrar aracıdır. Tam bir fakülte müfredatı veya tanı aracı olarak doğrulanmamıştır. Uzman incelemesi ve çocuklarla kullanım testi henüz yapılmadı.
+19 ünite günlük keşif, yönler ve gelişim, omurilik ve duyu, hareket, kafa sinirleri, iç organlar, bellek ve dil, damarlar ve kesitler, hücre ve sinyal, sinaps ve reseptörler, bariyer ve enerji, öğrenme ve plastisite, göz, görme devreleri ve dört lobun alt bölgelerini kapsar. 112 ders ve 43 vakada 149 farklı okuma bağlantısı vardır. Uygulama, tıp eğitimi için başlangıç ve tekrar aracıdır. Tam bir fakülte müfredatı veya tanı aracı olarak doğrulanmamıştır. Uzman incelemesi ve çocuklarla kullanım testi henüz yapılmadı.
 
 Ortak [FreeSurfer yüzeyi](public/licenses/BRAIN.md) 24 yüzey parçasından 13 öğretim grubu oluşturur. Omurilik ve hipotalamus ayrı ağlar halinde modellenmedi. [Hahn ve ark.](https://pmc.ncbi.nlm.nih.gov/articles/PMC4585501/) 94 katılımcıda grup ölçülerini raporladı. Toplam kafa içi hacim beyin dokusuyla birlikte beyin omurilik sıvısını da içerir. Bu özetler dört bağımsız ortalama yüzey oluşturmaya yetmez. Hiçbir gruptan bir bireyin kimliği, becerisi veya zekâsı çıkarılamaz. [ENIGMA](https://pubmed.ncbi.nlm.nih.gov/34030966/) sonuçları ölçüte ve bölgeye göre değişmektedir.
 

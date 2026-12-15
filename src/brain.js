@@ -144,6 +144,59 @@ function orbit(dx,dy){
  view.name='free'
  redraw()
 }
+// The projected section and mesh share FreeSurfer coordinates (mm).
+const cut=new T.Plane()
+let slice=null
+function sectionMesh(){
+ const g=new T.PlaneGeometry(192,192)
+ const plane=new T.Mesh(g,new T.MeshBasicMaterial({side:T.DoubleSide,transparent:true,opacity:.93}))
+ const edges=new T.LineSegments(new T.EdgesGeometry(g),new T.LineBasicMaterial({color:'#ffa674'}))
+ plane.add(edges)
+ world.add(plane)
+ return plane
+}
+export function moveSlice(axis,coordinate,source){
+ if(view.flat)return
+ const changed=slice?.axis!==axis
+ if(!slice)slice={mesh:sectionMesh()}
+ const {mesh}=slice
+ slice.axis=axis
+ mesh.position.set(-1.229,-.0892067,.13863754)
+ mesh.position[axis]=coordinate
+ const x=new T.Vector3(1,0,0),y=new T.Vector3(0,1,0),z=new T.Vector3(0,0,1)
+ const basis=axis==='x'?[z,y,x.negate()]:axis==='y'?[z,x.negate(),y.negate()]:[x,y,z]
+ mesh.setRotationFromMatrix(new T.Matrix4().makeBasis(...basis))
+ if(source){
+   if(!mesh.material.map){
+    const texture=new T.CanvasTexture(source)
+    texture.colorSpace=T.SRGBColorSpace
+    mesh.material.map=texture;mesh.material.needsUpdate=true
+   }
+   mesh.material.map.needsUpdate=true
+ }
+ mesh.visible=!!source
+ previousRender=null
+ if(changed)orientSlice()
+ else draw()
+}
+export function orientSlice(){
+ if(!slice)return
+ view.zoom=1;view.name='free'
+ ;[yaw,pitch]={x:[-.68,.26],y:[-.71,-.46],z:[-.95,.18]}[slice.axis]
+ draw()
+}
+export function clearSlice(){
+ if(!slice)return
+ const {mesh}=slice
+ world.remove(mesh)
+ mesh.material.map?.dispose()
+ for(const m of [mesh,...mesh.children]){m.material.dispose();m.geometry.dispose()}
+ slice=null
+ if(renderer)renderer.clippingPlanes=[]
+ lastProjection=previousRender=null
+ draw()
+}
+
 function updateModel(){
  const desired=view.split?1:0
  spread=reduce.matches||Math.abs(desired-spread)<.006?desired:spread+(desired-spread)*.19
@@ -177,11 +230,19 @@ function updateModel(){
  }else if(view.name==='oblique'){
    target.set(-5,-3,0)
  }
+ if(slice){width=287;height=255;target.set(0,0,0)}
  u=Math.min(w/width,h/height)*view.zoom
  camera.left=-w/(2*u);camera.right=-camera.left
  camera.top=h/(2*u);camera.bottom=-camera.top
  camera.position.set(420*Math.sin(yaw)*Math.cos(pitch),420*Math.sin(pitch),420*Math.cos(yaw)*Math.cos(pitch)).add(target)
  camera.lookAt(target);camera.updateProjectionMatrix();camera.updateMatrixWorld()
+ if(slice){
+   const {mesh,axis}=slice
+   cut.normal.set(0,0,0)
+   cut.normal[axis]=camera.position[axis]>0?-1:1
+   cut.constant=-mesh.position[axis]*cut.normal[axis]+.12
+   renderer.clippingPlanes=mesh.visible?[cut]:[]
+ }
  for(const m of parts){
    const k=key(m), active=k===view.selection,hover=over===k
    m.visible=present(k)&&(!cortex[k]||m.name.endsWith('_'+view.side))
@@ -207,7 +268,7 @@ function updateModel(){
    if(view.selection&&!active&&k!==over)c.multiplyScalar(.43)
    m.material.emissive.copy(c).multiplyScalar(active||over===k?.17:0)
  }
- eyes.root.visible=eyeVisible()
+ eyes.root.visible=!slice&&eyeVisible()
  if(eyes.root.visible){
    // Both globes and their nerves move as one intact unit when the brain is separated.
    eyes.root.position.set(-52*spread,-18*spread,0)
@@ -286,6 +347,9 @@ function surfacePoint(k) {
  return nearestVisible(k,w*(1+pos.x)/2,h*(1-pos.y)/2)
 }
 function labelLayout(){
+ if(slice&&!view.flat){
+  labels.replaceChildren();lines.replaceChildren();return
+ }
  const moving=!view.flat&&(drag?.moved||spread!==Number(view.split))
  labels.hidden=lines.hidden=!!moving
  lines.style.visibility=moving?'hidden':''
@@ -429,7 +493,7 @@ function listen(){
  canvas.addEventListener('pointermove',e=>{
    const prev=pointers.get(e.pointerId)
    if(!prev){
-    if(e.pointerType==='mouse'){
+    if(e.pointerType==='mouse'&&!slice){
      const px=Math.floor(e.offsetX*sampleW/w),py=sampleH-1-Math.floor(e.offsetY*sampleH/h)
      const k=view.flat?pick(e):indices[sample[(py*sampleW+px)*4]-1]
      if(k!==over){over=k;canvas.style.cursor=k?'pointer':'grab';redraw()}
@@ -448,7 +512,7 @@ function listen(){
  canvas.addEventListener('pointercancel',e=>{pointers.delete(e.pointerId);drag=null;redraw()})
  canvas.addEventListener('pointerup',e=>{
    pointers.delete(e.pointerId)
-   pendingPick=drag&&!drag.moved?pick(e):null
+   pendingPick=drag&&!drag.moved&&!slice?pick(e):null
    if(!pointers.size){drag=null;redraw();onChange()}
  })
  canvas.addEventListener('click',()=>{

@@ -1,0 +1,136 @@
+// These are fictional clinical vignettes. The atlas highlights a locator, not a lesion mask.
+// Each tuple is [stage title, everyday cue, anatomical explanation]. Answers are zero-based.
+export const medCircuits = [
+  {
+    id: 'ci-duyu', title: 'Yanak ve elde aynı tarafta duyu kaybı', region: 'thalamus',
+    steps: [
+      ['İki ayrı yol', 'Bir kişinin sol yanağına ve sol eline dokunulduğunu ayırt etmesi güçleşiyor. Elini rahatça oynatabiliyor. Yüz ve elin duyusu nerede buluşabilir?', 'Yüze ait dokunma bilgisinin büyük bölümü trigeminal çekirdeklerden karşı talamustaki ventral posteromedial çekirdeğe (VPM) gider. Eldeki ince dokunma bilgisi medullada çapraz yaparak medial lemniskusla ventral posterolateral çekirdeğe (VPL) ulaşır.'],
+      ['Komşu çekirdekler', 'Sağ talamusun içinde, sol yüzden ve sol elden gelen bilgileri alan yerler birbirine yakındır. Küçük bir hasar ikisini birden etkileyebilir.', 'VPM ve VPL ventral posterior kompleks içindedir. Buradan çıkan lifler iç kapsülün arka bacağından birincil somatik duyu korteksine uzanır. Komşu kortikospinal lifler korunursa kuvvet kaybı eşlik etmeyebilir.'],
+      ['Bölgeyi daralt', 'Yalnız elde bir sinir sıkışması, yanaktaki duyu kaybını açıklamakta zorlanır. İki bulguyu birden açıklayabilecek yeri ara.', 'İnferolateral talamus çoğunlukla arka serebral arterin P2 bölümünden çıkan talamogenikulat dallarla beslenir. Buradaki küçük bir infarkt saf duyusal tablo oluşturabilir. Benzer bir tablo iç kapsülde veya kortekste de görülebilir.'],
+    ],
+    question: 'Sol yüzde ve sol elde dokunma kaybı için hangi talamus çekirdek çifti en uygun açıklamadır?',
+    options: ['Soldaki VPM ve VPL', 'Sağdaki VPM ve VPL', 'Sağdaki iki genikulat çekirdek'], answer: 1,
+    why: 'Duyunun büyük bölümü talamusa ulaşmadan önce taraf değiştirir. Sağ VPM yüz, sağ VPL gövde ve uzuv bilgileriyle ilişkilidir. Genikulat çekirdekler görme ve işitme yollarındadır.',
+    source: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC8436465/',
+  },
+  {
+    id: 'ci-dismetri', title: 'Sağ el neden hedefi aşıyor?', region: 'cerebellum',
+    steps: [
+      ['Kuvvet ve ölçü', 'Bir kişi sağ eliyle bardağı kaldırabiliyor ama uzanırken bardağın ötesine geçiyor. Hareketin uzunluğunu ayarlamakta zorlanıyor.', 'Hedefi aşmak hipermetri, hedefe ulaşamamak hipometri olarak adlandırılır. İkisi de dismetri örneğidir. Kuvvet, eklem konumu duyusu ve görme ayrıca değerlendirildiğinde koordinasyon bozukluğunun kaynağı daha iyi anlaşılır.'],
+      ['Plana giden yol', 'Sağ elin planını hazırlayan sol beyin kabuğu, bu planla ilgili bilgiyi sağ beyinciğe de gönderir.', 'Sol motor ve premotor korteksten çıkan kortikopontin lifler sol pons çekirdeklerine ulaşır. Pontoserebellar lifler burada çapraz yapar ve sağ orta beyincik sapından girer. Ara kuşak ve yan yarımküre uzuv koordinasyonunda farklı roller üstlenir.'],
+      ['Çıkışı izle', 'Sağ beyincikten çıkan bilgi sol hareket ağına geri döner. Sol hareket ağının kaslara giden ana yolu yeniden taraf değiştirir.', 'Sağ dentat çekirdeğin başlıca çıktısı üst beyincik sapında ilerler, kaudal orta beyinde çapraz yapar ve sol ventrolateral talamus üzerinden motor korteksi etkiler. Kortikospinal yolun çoğu piramitlerde tekrar çaprazlanır.'],
+    ],
+    question: 'Kuvveti ve konum duyusu korunmuş bir kişinin yalnız sağ kolunda dismetri varsa hangi beyincik alanı öncelikle düşünülür?',
+    options: ['Sağ beyincik yarımküresi', 'Sol beyincik yarımküresi', 'Yalnız orta hattaki vermis'], answer: 0,
+    why: 'Beyincik yarımküresi çoğunlukla aynı taraftaki uzvun koordinasyonuna katılır. Vermis tutulumu gövde ve yürüyüş dengesini daha belirgin etkileyebilir.',
+    source: 'https://openbooks.lib.msu.edu/neuroscience/chapter/cerebellum/',
+  },
+  {
+    id: 'ci-purkinje', title: 'Beyincik bir sonraki denemeyi nasıl düzeltir?', region: 'cerebellum',
+    steps: [
+      ['Hareketin bağlamı', 'Bir topu hep biraz kısa attığını düşün. Beyinciğe hem yapmak istediğin hareketle hem kolunun o anki konumuyla ilgili bilgiler gelir.', 'Pons çekirdeklerinden ve omurilikten gelen çok sayıda yosunsu lif granül hücrelerini uyarır. Granül hücrelerinin aksonları moleküler tabakada ikiye ayrılarak paralel lifleri oluşturur ve Purkinje hücreleriyle sinaps kurar.'],
+      ['Beklenmeyen sonuç', 'Topun düştüğü yerle beklediğin yer farklıysa bir sonraki atış için yeni bir ipucun olur. Bu işaretin bir bölümü beyin sapından gelir.', 'Alt oliva çekirdeğinden çıkan tırmanıcı lifler karşı beyincik kabuğuna gider. Erişkin bir Purkinje hücresinde baskın tek bir tırmanıcı lif çok sayıda temas kurar. Ortaya çıkan karmaşık dikenler bazı görevlerde tahmin hatasıyla ilişkilidir.'],
+      ['Sinapsın gücü', 'Aynı hareketi tekrarlarken bazı bağlantıların etkisi değişebilir. Bir bağlantının zayıflaması da hareketi düzeltmeye yardım edebilir.', 'Klasik uzun süreli baskılanma modelinde uygun zamanlamayla etkinleşen paralel ve tırmanıcı lifler, paralel lif sinapsındaki AMPA reseptörlerinin hücre içine alınmasını tetikleyebilir. Purkinje çıkışı derin çekirdekleri GABA ile baskılar. Başka plastisite mekanizmaları da vardır.'],
+    ],
+    question: 'Alt olivadan gelip Purkinje hücresinde güçlü bir karmaşık diken yanıtı oluşturabilen girdi hangisidir?',
+    options: ['Granül hücresinin paralel lifi', 'Pons kökenli yosunsu lif', 'Tırmanıcı lif'], answer: 2,
+    why: 'Tırmanıcı lif alt olivadan gelir. Yosunsu liften gelen bilgi Purkinje hücresine granül hücresi ve paralel lifler üzerinden ulaşır.',
+    source: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC3722574/',
+  },
+  {
+    id: 'ci-motor', title: 'Hareketi başlatmak neden zorlaşır?', region: 'striatum',
+    steps: [
+      ['Sürekli baskı', 'Bir kişi kolunu güçlü tutabiliyor ama parmaklarını peş peşe oynatırken hareketler giderek küçülüyor. Hareketin seçilmesini ve sürmesini sağlayan ağı izle.', 'İç globus pallidus (GPi) ve substantia nigra pars reticulata (SNr) istirahatte de ateşler. Motor talamustaki hedeflerini GABA ile baskılarlar. Klasik modelde doğrudan ve dolaylı yollar bu sürekli baskıyı farklı yönlerde ayarlar.'],
+      ['İki kez baskıla', 'Bir hücre başka bir hücrenin etkinliğini azaltıyor. İkinci hücre zaten talamusu baskılıyorsa talamus üzerindeki baskı hafifleyebilir.', 'Doğrudan yolda kortikal glutamat striatal çıkış hücrelerini uyarır. D1 reseptörü taşıyan hücreler GPi ve SNr etkinliğini azaltır. Talamusun baskıdan kurtulmasına disinhibisyon denir. Talamokortikal uyarı böylece kolaylaşabilir.'],
+      ['Dolaylı yolu ekle', 'Öteki yol iki ara durak daha kullanır. Dopamin azaldığında bu iki yolun dengesi değişebilir ve hareketi başlatmak güçleşebilir.', 'Dolaylı yolda D2 taşıyan striatal hücreler dış pallidumu baskılar. Subtalamik çekirdek baskıdan kurtulur ve GPi’yi glutamatla uyarır. Parkinson hastalığında nigrostriatal dopamin kaybı doğrudan yol desteğini ve dolaylı yol üzerindeki frenlemeyi azaltır. Bu basit model tüm belirtileri açıklamaz.'],
+    ],
+    question: 'Klasik devrede subtalamik çekirdeğin GPi’ye gönderdiği uyarı azalırsa ilk olarak ne beklersin?',
+    options: ['GPi’nin talamusu daha güçlü baskılamasını', 'GPi’nin talamusu daha az baskılamasını', 'Talamusun doğrudan kası uyarmasını'], answer: 1,
+    why: 'Subtalamik çekirdek GPi’yi uyarır. Bu giriş zayıfladığında GPi’den çıkan baskı da azalabilir. Talamus hareketle ilgili kortikal ağları etkiler.',
+    source: 'https://openbooks.lib.msu.edu/neuroscience/chapter/basal-ganglia/',
+  },
+  {
+    id: 'ci-papez', title: 'Yeni bir anı hangi yollardan geçer?', region: 'hippocampus',
+    steps: [
+      ['Yeni olanı ayır', 'Bir kişi eski okulunun adını söyleyebiliyor ama biraz önce tanıştığı kişiyi tekrar tekrar soruyor. Yeni olayların bellekte kalması zorlaşmış olabilir.', 'Yeni epizodik anı oluşturma güçlüğü anterograd amneziye işaret edebilir. Hipokampal oluşum ile diensefalon arasındaki bağlantıların hasarı da benzer tabloya yol açabilir. İlk öğrenme, gecikmeli hatırlama ve tanıma ayrı değerlendirilir.'],
+      ['Forniksi izle', 'Hipokampusun yakınından çıkan yay biçimindeki lifler, beynin derinindeki küçük yapılara ulaşır. Bu yolun adı fornikstir.', 'Subikulumdan gelen liflerin bir bölümü forniksin ön komissür arkasından geçen dallarıyla hipotalamustaki mamiller cisimlere ulaşır. Mamillotalamik traktus mamiller cisimleri ön talamik çekirdeklere bağlar. Hipokampustan ön talamusa doğrudan bağlantılar da vardır.'],
+      ['Halkadan ağa', 'Klasik bir çizimde oklar başladığın yere döner. Gerçek beyinde haberler aynı zamanda başka yollardan da ilerler.', 'Ön talamik çekirdeklerin singulat ve retrosplenial korteksle bağlantıları vardır. Singulum, bu alanların parahipokampal çevreyle iletişimine katılır. Papez şeması yön bulmaya yardım eder. Karşılıklı ve paralel bağlantılar tek sıra çizimden daha geniştir.'],
+    ],
+    question: 'Mamiller cisimlerden ön talamik çekirdeklere uzanan lif demeti hangisidir?',
+    options: ['Mamillotalamik traktus', 'Singulum', 'Arkuat fasikül'], answer: 0,
+    why: 'Mamillotalamik traktus iki derin yapı arasında uzanır. Singulum kortikal alanların, arkuat fasikül ise dil ağındaki bölgelerin bağlantılarına katılır.',
+    source: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC10804970/',
+  },
+  {
+    id: 'ci-vazopressin', title: 'Susama, hipotalamus ve böbrek', region: 'thalamus',
+    steps: [
+      ['Önce yerini bul', 'İşaretli talamusun alt komşusu hipotalamustur. Bu modelde hipotalamus ayrı çizilmedi. Şimdi oradan böbreğe giden su koruma mesajını izle.', 'Hipotalamusun supraoptik ve paraventriküler çekirdeklerindeki büyük nöronlar arjinin vazopressin (AVP) üretir. Hormon, hipofiz sapındaki aksonlarla arka hipofize taşınır. Plazma ozmolalitesi artınca kana salınması genellikle artar.'],
+      ['İki aksama noktası', 'Vücut su kaybettiğinde mesaj yeterince gitmeyebilir. Mesaj ulaşsa bile böbreğin onu algılaması zorlaşabilir. İki durum da çok miktarda seyreltik idrara yol açabilir.', 'Merkezî AVP eksikliğinde hormonun üretimi veya salınması aksar. AVP direncindeyse böbreğin yanıtı azalır. Normalde toplayıcı kanalın esas hücrelerinde V2 reseptörü, cAMP ve protein kinaz A üzerinden akuaporin-2 kanallarının apikal zara taşınmasını artırır.'],
+      ['Bulguları karşılaştır', 'Kurgusal hastada hipofiz sapı hasarından sonra çok miktarda seyreltik idrar ve aşırı susama gelişmiş. Olası kesinti böbrekten önce mi, böbrekte mi?', 'Saptaki hasar nörohipofizden AVP salınımını bozabilir. Plazma ve idrar ozmolalitesi ile gerektiğinde kopeptin ölçümü ayırıcı tanıya katkı verir. Böbrek kaynaklı nedenler ve fazla su tüketimi de değerlendirilir. Su kısıtlama testleri evde denenmez.'],
+    ],
+    question: 'Hipofiz sapındaki aksonların kesintiye uğraması hangi aşamayı doğrudan etkiler?',
+    options: ['Böbreğin süzdüğü sıvıdaki glikozun geri alınmasını', 'Böbrekteki V2 reseptörünün gen dizisini', 'Vazopressinin hipotalamustan arka hipofize taşınmasını'], answer: 2,
+    why: 'Vazopressin hipotalamusta üretilir ve aksonlarla arka hipofize ulaşır. Böbreğin reseptörleri işlevsel kalsa bile bu yolun hasarıyla hormona erişim azalabilir.',
+    source: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC9516129/',
+  },
+  {
+    id: 'ci-percheron', title: 'Tek damar iki talamusu nasıl etkiler?', region: 'thalamus',
+    steps: [
+      ['Belirtileri yan yana koy', 'Bir hastada uyanık kalmak, yeni olayları hatırlamak ve gözlerini yukarı çevirmek aniden zorlaşıyor. Bu bulgular birlikte hangi komşu bölgeleri düşündürür?', 'Paramedian talamus ve üst orta beyin birlikte değerlendirilebilir. İntralaminar çekirdekler uyanıklık ağlarına, mediodorsal çekirdeğin prefrontal bağlantıları bellek ve yürütücü işlevlere katılır. Ani bilinç değişikliği acil değerlendirme gerektirir.'],
+      ['Damarın yolunu çiz', 'Çoğu kişide sağ ve sol tarafta küçük besleyici damarlar bulunur. Bazı kişilerde iki taraf aynı küçük daldan beslenir.', 'Percheron arteri, bir arka serebral arterin P1 bölümünden çıkan tek bir perforan gövdenin her iki paramedian talamusu beslemesiyle tanımlanan anatomik varyanttır. Rostral orta beyni besleyen dallar da aynı gövdeden çıkabilir.'],
+      ['Görüntüyü yorumla', 'Görüntüde iki talamusun ortadaki boşluğa bakan kısımları birlikte etkilenmiş. Tek bir damarın iki tarafa gitmesi bunu açıklayabilir.', 'İki taraflı paramedian difüzyon kısıtlılığı arteriyel infarktla uyumlu olabilir. Dikey bakış yolları üst orta beyinle yakın ilişkilidir. Derin serebral ven trombozu ve metabolik nedenler de iki taraflı talamus bulgusu verebilir.'],
+    ],
+    question: 'Percheron varyantında tek bir damar tıkanması hangi dağılımı açıklayabilir?',
+    options: ['İki talamusun orta hatta yakın kısımları', 'İki frontal kutbun en ön uçları', 'Her iki beyincik yarımküresinin alt yüzleri'], answer: 0,
+    why: 'Tek bir P1 dalı iki paramedian talamusu da besleyebilir. Dağılım, uyanıklık ve bellek bulgularının birlikte düşünülmesine yardım eder. Görüntü tek başına nedeni kanıtlamaz.',
+    source: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC10632557/',
+  },
+  {
+    id: 'ci-afazi', title: 'Akıcı konuşmak ve söyleneni anlamak', region: 'frontal',
+    steps: [
+      ['İki konuşmayı dinle', 'Bir kişi resimdeki olayı kısa ve zorlanan sözlerle anlatıyor ama basit yönergeleri izliyor. Bir başkası akıcı konuşuyor ama soruyu anlamakta zorlanıyor.', 'Afazi değerlendirmesinde kendiliğinden konuşmanın akıcılığı, işitsel anlama, adlandırma ve tekrar ayrı boyutlardır. İşitme kaybı, bilinç değişikliği ve motor konuşma bozukluğu test sonucunu etkileyebilir.'],
+      ['Ön ağı incele', 'İlk kişi söyleyeceği şeyi biliyor gibi görünüyor ama cümle kurarken sözcükleri ve ekleri atlıyor. Kısa bir komutu izleyebilmesi önemli bir ipucu.', 'Broca tipi afazide konuşma çabalı ve agramatik olabilir. Dil baskın yarımkürenin alt frontal, komşu premotor ve derin bağlantı alanları sıklıkla etkilenir. Karmaşık sözdizimini anlama da bozulabilir. Dizartride temel sorun konuşma kaslarının kontrolüdür.'],
+      ['Arka ağı karşılaştır', 'İkinci kişi uzun bir cümle kuruyor ama bazı sözcükleri alakasız olanlarla değiştiriyor. Duyduğu sözü anlamak ve yinelemek de zor geliyor.', 'Wernicke tipi örüntüde konuşma akıcı, sözel anlama ve tekrar bozuktur. Dil baskın taraftaki arka temporal ve temporoparietal ağlar düşünülebilir. Bu klinik adlar tek bir kıvrımın kesin lezyon sınırlarını göstermez.'],
+    ],
+    question: 'Broca ve Wernicke tipi örüntüleri ayırmak için hangi ikili başlangıçta daha çok bilgi verir?',
+    options: ['El sıkma gücü ve dirsek refleksi', 'Yalnız ses yüksekliği ve soluk süresi', 'Kendiliğinden konuşmanın akıcılığı ve söyleneni anlama'], answer: 2,
+    why: 'Akıcılık ve anlama bu iki örüntüde farklı ölçülerde etkilenebilir. Tekrar, adlandırma, okuma ve yazmayı eklemek dil profilini netleştirir.',
+    source: 'https://www.msdmanuals.com/professional/neurologic-disorders/function-and-dysfunction-of-the-cerebral-lobes/aphasia',
+  },
+  {
+    id: 'ci-tekrar', title: 'Duyduğunu anlıyor ama tekrarlayamıyor', region: 'temporal',
+    steps: [
+      ['Sesi anlamdan ayır', 'Bir kişi “Mavi top pencerenin yanında” sözünü duyunca doğru resmi seçiyor. Cümleyi aynı sözcüklerle tekrarlarken sesleri karıştırıyor.', 'Görece akıcı konuşma ve korunmuş anlama yanında orantısız tekrar güçlüğü iletim afazisini düşündürür. Ses değiştirme, ekleme veya atlama türündeki fonemik parafaziler ve art arda düzeltme girişimleri görülebilir.'],
+      ['Ses dizisini tut', 'Yeni uydurulmuş bir sözü tekrarlarken anlamından yardım alamazsın. Seslerin sırasını kısa süre koruyup konuşma hareketlerine çevirmek gerekir.', 'Sol Sylvius yarığının arka ucuna yakın temporal ve parietal birleşim, özellikle planum temporale çevresindeki Spt alanı, işitsel ve motor temsiller arasındaki dönüşüme katılabilir. Sözel kısa süreli bellek yükü uzayan dizilerle artar.'],
+      ['Bağlantıyı sorgula', 'Sesleri çözümleyen bölgelerle konuşmayı hazırlayan bölgeler arasında birden çok yol vardır. Sorun, bağlantı boyunca farklı yerlerden kaynaklanabilir.', 'Klasik açıklama arkuat fasikül hasarına dayanır. Lezyon ve işlevsel görüntüleme çalışmaları arka perisilvian korteksin de önemli olduğunu gösterir. Tekrar bozukluğu tek başına belirli bir lif demetinin kesildiğini kanıtlamaz.'],
+    ],
+    question: 'İletim afazisiyle en uyumlu örnek hangisidir?',
+    options: ['Söyleneni anlayamama ile birlikte işitme kaybı', 'Yönergeyi doğru uygulayıp aynı cümleyi ses hatalarıyla tekrarlama', 'Yalnız yazılı sözcükleri görememe'], answer: 1,
+    why: 'Cümlenin anlamına ulaşmak ve aynı ses dizisini yeniden üretmek kısmen ayrışabilir. İletim afazisinde tekrar güçlüğü anlama bozukluğuna göre belirgindir.',
+    source: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC3090694/',
+  },
+  {
+    id: 'ci-sonme', title: 'İki uyaran gelince biri kayboluyor', region: 'parietal',
+    steps: [
+      ['Tek tek göster', 'Bir kişi, gözünü ortadaki noktada tutarken sağda tek başına beliren yıldızı da solda tek başına beliren yıldızı da fark ediyor.', 'Her görme yarısı ayrı sınandığında tek uyaranların saptanması, test edilen noktalarda tam alan kaybını daha az olası kılar. Göz hareketleri, fiksasyon ve uyaran şiddeti önemlidir. Sınırlı bir deneme bütün alanın sağlamlığını kanıtlamaz.'],
+      ['Aynı anda göster', 'Şimdi iki yıldız birlikte beliriyor. Kişi yalnızca sağdakini bildiriyor. Soldaki yıldızı tek başınayken görebilmişti.', 'Karşı taraftaki uyaranın yalnızca eşzamanlı bir rakip varken bildirilememesine duyusal sönme denir. Özellikle sağ temporoparietal ve bağlantılı frontal dikkat ağlarının hasarı sonrası sol tarafta görülebilir. Dokunmada da sönme olabilir.'],
+      ['Alan kaybından ayır', 'Başka biri soldaki yıldızı tek başınayken de kaçırıyor. Aynı şikâyetin farklı nedenleri olabilir. Görme alanını ve dikkati ayrı sınamak gerekir.', 'Homonim hemianopsi iki gözde aynı görme yarısını etkiler ve çoğunlukla dikey meridyene uyar. Uzamsal ihmal, kişinin bedenine veya nesneye göre değişebilir. Sönme, ihmal ve alan kaybı birlikte ya da ayrı görülebilir.'],
+    ],
+    question: 'Sol görsel sönme için en ayırt edici bulgu hangisidir?',
+    options: ['Soldaki uyaranı yalnızken görüp iki uyaran birlikteyken kaçırmak', 'Sol göz kapatılınca sağ gözde her şeyin bulanıklaşması', 'Sol yarıdaki tüm uyaranları tek başınayken de görememek'], answer: 0,
+    why: 'Sönmede rakip uyaranın eklenmesi sonucu değiştirir. Tek başına gösterilen uyaran da fark edilmiyorsa görme alanı ve dikkat ayrı ayrı araştırılır.',
+    source: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC4602245/',
+  },
+  {
+    id: 'ci-aleksi', title: 'Yazdığı cümleyi neden okuyamıyor?', region: 'callosum',
+    steps: [
+      ['Kalan beceriyi bul', 'Bir kişi söylenen kısa bir cümleyi kâğıda yazıyor. Bir dakika sonra önündeki kendi yazısını okuyamıyor. Konuşması ve söyleneni anlaması korunmuş.', 'Edinilmiş okuma güçlüğüne aleksi, yazma güçlüğüne agrafi denir. Agrafisiz alekside yazma ve işitsel dil işlevleri görece korunabilir. Bazı kişiler harfleri tek tek tanıdığı hâlde sözcüğü hızla birleştiremez.'],
+      ['Görme alanını izle', 'Sağ taraftan gelen görüntü normalde sol arka beyin kabuğuna gider. Bu bölge hasarlıysa solda kalan görüntü hâlâ sağ beyin kabuğuna ulaşabilir.', 'Klasik damar örneğinde sol arka serebral arter alanındaki oksipital hasar sağ homonim görme alanı kaybına yol açabilir. Sol görme yarısına ait bilgi sağ oksipital kortekste işlenir. Dil ağının solda baskın olduğu bir örneği izliyoruz.'],
+      ['Arka bağlantıyı ekle', 'Sağ tarafta işlenen yazı bilgisinin sol taraftaki okuma ağına ulaşabilmesi gerekir. İki yarıyı bağlayan köprünün arkası da etkilenirse bu aktarım zorlaşır.', 'Korpus kallozumun spleniumundan geçen arka liflerin hasarı sağ oksipital girdinin sol oksipitotemporal okuma ağına erişimini bozabilir. Sol oksipital ve splenial tutulum klasik bağlantı kaybı modelidir. Başka lezyon dağılımları da saf aleksiye yol açabilir.'],
+    ],
+    question: 'Sol oksipital hasara hangi komşu bağlantının etkilenmesi eklenirse klasik agrafisiz aleksi modeli tamamlanır?',
+    options: ['Forniksin ön sütunları', 'Orta beyincik sapı', 'Korpus kallozumun spleniumu'], answer: 2,
+    why: 'Splenium arka görsel alanlar arasında bilgi taşır. Sağda işlenen yazı sol dil ağlarına ulaşamazsa okuma bozulabilir. Duyulanı yazmak için kullanılan yollar korunabilir.',
+    source: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC11094510/',
+  },
+]

@@ -216,3 +216,10 @@ simplified and shaded from the fsaverage aseg segmentation. The volume
 views scale template shapes to match published regional means. The
 whole-brain and volume WebPs and selection masks are modified educational
 renders, not participant scans or clinical measurements.
+
+ADDITIONAL MODIFICATION NOTICE
+slices.png contains a derivative of FreeSurfer fsaverage T1 and aseg data.
+The volumes were cropped, reoriented and sampled in three planes at 4 mm
+intervals. The application adjusts contrast, overlays selected labels
+and presents translated anatomical descriptions. The modified views are
+for education only, unsuitable for diagnosis or individual measurement.
