@@ -26,3 +26,7 @@ Başlangıç düzeyindeki MP3 dosyaları özgün ders metinlerinden yapay zekâ 
 - Özgür Güler, [Ahenk Cep, Ahenk](https://github.com/ozguradmin/ahenk-turkish-tts), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
 - PatientDesk AI, [Alania Turkish Synthetic Speech](https://huggingface.co/datasets/cloud0day3/alania-synthetic-speech-tr) ve [Alania Turkish Domain Text](https://huggingface.co/datasets/cloud0day3/alania-domain-text-tr), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Ahenk aracılığıyla.
 - [EMA Lightning](https://huggingface.co/canberkkkkkk/ema-lightning), [Apache-2.0](https://www.apache.org/licenses/LICENSE-2.0).
+
+## Anatomi 0.5.0
+
+Göz kesiti, retina hücreleri, göz kasları ve genel anatomi organları bu uygulama için Three.js ile oluşturulmuş eğitim geometrileridir. Genel model mevcut vücut yüzeyini, beyni ve seçili sinirleri kullanır. Sabit görünümler bu geometrilerden üretilir. [Göz kaynakları](docs/eyeSources.md) ve [vücut kaynakları](docs/bodySources05.md) derslerde kullanılan terimleri ve konu kaynaklarını gösterir. Kitap sayfaları ve kaynak sitelerdeki çizimler paketlere aktarılmadı.

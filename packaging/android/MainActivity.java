@@ -32,12 +32,24 @@ public final class MainActivity extends Activity {
 
     private TextToSpeech speech;
     private volatile boolean voiceReady;
+    private volatile Voice turkishVoice;
+    private volatile Voice englishVoice;
 
     public final class NeuroVoice {
         @JavascriptInterface
         public boolean speak(String text) {
-            if (!voiceReady || text == null || text.trim().isEmpty()
+            return read(text, turkishVoice);
+        }
+
+        @JavascriptInterface
+        public boolean speakEnglish(String text) {
+            return read(text, englishVoice);
+        }
+
+        private boolean read(String text, Voice voice) {
+            if (!voiceReady || voice == null || text == null || text.trim().isEmpty()
                     || text.length() > TextToSpeech.getMaxSpeechInputLength()) return false;
+            if (speech.setVoice(voice) != TextToSpeech.SUCCESS) return false;
             return speech.speak(text, TextToSpeech.QUEUE_FLUSH, null, "lesson") == TextToSpeech.SUCCESS;
         }
 
@@ -52,14 +64,13 @@ public final class MainActivity extends Activity {
         java.util.Set<Voice> voices = speech.getVoices();
         if (voices == null) return;
         for (Voice voice : voices) {
-            if ("tr".equals(voice.getLocale().getLanguage())
-                    && !voice.isNetworkConnectionRequired()
-                    && !voice.getFeatures().contains(TextToSpeech.Engine.KEY_FEATURE_NOT_INSTALLED)
-                    && speech.setVoice(voice) == TextToSpeech.SUCCESS) {
-                voiceReady = true;
-                return;
-            }
+            if (voice.isNetworkConnectionRequired()
+                    || voice.getFeatures().contains(TextToSpeech.Engine.KEY_FEATURE_NOT_INSTALLED)) continue;
+            String language = voice.getLocale().getLanguage();
+            if (turkishVoice == null && "tr".equals(language)) turkishVoice = voice;
+            if (englishVoice == null && "en".equals(language)) englishVoice = voice;
         }
+        voiceReady = turkishVoice != null || englishVoice != null;
     }
 
     @Override

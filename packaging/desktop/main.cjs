@@ -28,7 +28,7 @@ if (process.platform === 'win32') {
     app.setPath('userData', portable);
     app.setPath('sessionData', portable);
   } catch {
-    dialog.showErrorBox('Neuroanatomy', 'ZIP dosyasını yazılabilir bir klasöre çıkarın ve yeniden açın.');
+    dialog.showErrorBox('Anatomi', 'ZIP dosyasını yazılabilir bir klasöre çıkarın ve yeniden açın.');
     app.exit(1);
   }
 }
@@ -53,7 +53,7 @@ async function serve(request) {
 
 function launchLink(target) {
   if (URL.canParse(target) && new URL(target).protocol === 'https:') {
-    shell.openExternal(target).catch(() => dialog.showErrorBox('Neuroanatomy', 'Bağlantı tarayıcıda açılamadı.'));
+    shell.openExternal(target).catch(() => dialog.showErrorBox('Anatomi', 'Bağlantı tarayıcıda açılamadı.'));
   }
 }
 
@@ -75,7 +75,7 @@ async function startApp() {
   session.defaultSession.webRequest.onBeforeRequest({urls:['http://*/*', 'https://*/*', 'ws://*/*', 'wss://*/*']},
     (_details, callback) => callback({cancel: true}));
   const win = new BrowserWindow({
-    title: 'Neuroanatomy', width: 1420, height: 920, minWidth: 360, minHeight: 440,
+    title: 'Anatomi', width: 1420, height: 920, minWidth: 360, minHeight: 440,
     backgroundColor: '#14151a', icon: path.join(__dirname, 'icon.png'),
     webPreferences: { sandbox: true, contextIsolation: true, nodeIntegration: false, spellcheck: false }
   });
@@ -107,7 +107,7 @@ async function startApp() {
 }
 
 app.whenReady().then(startApp).catch((error) => {
-  dialog.showErrorBox('Neuroanatomy', 'Uygulama açılamadı. ' + error.message);
+  dialog.showErrorBox('Anatomi', 'Uygulama açılamadı. ' + error.message);
   app.quit();
 });
 app.on('window-all-closed', () => app.quit());

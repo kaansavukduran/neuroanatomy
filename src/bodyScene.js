@@ -23,38 +23,46 @@ const tagText={
 const motion=matchMedia('(prefers-reduced-motion: reduce)')
 const clamp=(v,l,h)=>Math.max(l,Math.min(h,v))
 function bodyScene(box,onPick,setPlaying,ready){
- const canvas=box.querySelector('canvas'),links=box.querySelector('.nerve-lines'),labels=box.querySelector('.nerve-labels'),pulse=box.querySelector('.pulse')
+ const canvas=box.querySelector('canvas'),links=box.querySelector('.nerve-paths'),labels=box.querySelector('.nerve-labels'),pulse=box.querySelector('.pulse')
  const scene=new T.Scene(),cam=new T.OrthographicCamera(-61,61,93,-93,.01,1000)
  const point=new T.Vector2(),ray=new T.Raycaster()
  const controller=new AbortController()
  const on=(el,type,cb)=>el.addEventListener(type,cb,{signal:controller.signal})
  let gl,flat=false,controls,model,targets={},from,w,h,unit,turn=0,scale=1,preset='all',showTags=true
- let id='',flow='both',playing=false,frame=0,anim=0,paths=[],dragging=false
- const getCenter=()=>new T.Vector3(shots[preset][0],shots[preset][1],0)
+ let id='',flow='both',playing=false,frame=0,started=0,dirty=true,dragging=false
+ let paths=[],active=0,track=[]
+ const armSide=()=>paths[active]?.side==='right'?-1:1
+ const getCenter=()=>new T.Vector3(shots[preset][0]*armSide(),shots[preset][1],0)
  const project=v=>{const p=v.clone().project(cam);return [(1+p.x)*w/2,(1-p.y)*h/2]}
  function signal(active){
    playing=active
    setPlaying(playing)
-   cancelAnimationFrame(anim)
-   pulse.hidden=!playing
-   if(!playing)return
-   const now=performance.now()
-   function tick(t){
-     if(!playing||!box.isConnected||document.hidden)return signal(false)
-     const phase=Math.max(0,t-now)/2150
-     if(phase>=(flow==='both'?2:1))return signal(false)
-     const f=phase%1,reverse=flow==='in'||phase>=1
-     const [x,y]=project(targets[id].curve.getPointAt(reverse?1-f:f))
-     pulse.style.transform=`translate(${x}px,${y}px)`
-     anim=requestAnimationFrame(tick)
+   pulse.setAttribute('hidden','')
+   if(playing){
+     started=performance.now()
+     schedule()
    }
-   anim=requestAnimationFrame(tick)
+ }
+ function advance(time){
+   const phase=Math.max(0,time-started)/2150
+   if(document.hidden||phase>=(flow==='both'?2:1))return signal(false)
+   // Each point corresponds to one ring of the 3D tube. Keep its position
+   // along the nerve independent of foreshortening when the view turns.
+   const f=phase%1
+   const t=(flow==='in'||phase>=1?1-f:f)*(track.length-1)
+   const i=Math.min(Math.floor(t),track.length-2)
+   const [x,y]=track[i],[nx,ny]=track[i+1]
+   pulse.setAttribute('cx',x+(nx-x)*(t-i))
+   pulse.setAttribute('cy',y+(ny-y)*(t-i))
+   pulse.removeAttribute('hidden')
+   schedule()
  }
  function position(){
    const at=getCenter()
    cam.position.set(300*Math.sin(turn),0,300*Math.cos(turn)).add(at)
    cam.lookAt(at)
    cam.zoom=scale
+   cam.updateProjectionMatrix()
    if(controls){controls.target.copy(at);controls.update()}
    redraw()
  }
@@ -65,32 +73,44 @@ function bodyScene(box,onPick,setPlaying,ready){
       const list=side.map(k=>{
         const item=targets[k],part=k==='cord'?.26:k==='sciatic'||k==='musculocutaneous'||k==='radial'||k==='intercostal'?.65:k==='tibial'||k==='fibular'?.87:1
         const right=(Math.cos(turn)>=0)===(i===1)
-        const branch=preset==='arm'||right?item.branches.length-1:0
-        const curve=item.branches[branch].curve
+        const branch=preset==='arm'?armSide()>0:right
+        const {curve,side}=item.branches[branch?item.branches.length-1:0]
         const [x,y]=project(curve.getPointAt(part))
-        return {k,x,y,color:item.color}
+        return {k,x,y,side,color:item.color}
       }).filter(({x,y})=>x>0&&x<w&&y>0&&y<h).sort((a,b)=>a.y-b.y)
-      list.forEach(({k,x,y,color},j)=>{
+      list.forEach(({k,x,y,side,color},j)=>{
         const py=22+(h-44)*(j+.34)/(list.length-.32)
         const px=i?w-10:10
         const joint=i?w*.75:w*.25
         const selected=k===id
         lines.push(`<path d="M${px} ${py}H${joint} L${x} ${y}" stroke="${selected?'white':color}" opacity="${selected?1:.55}"/><circle cx="${x}" cy="${y}" r="3" fill="${color}" stroke="#13151c"/>`)
-        buttons.push(`<button data-nerve="${k}" style="${i?'right':'left'}:5px;top:${py}px;--tint:${color}" aria-pressed="${selected}">${tagText[k]}</button>`)
+        buttons.push(`<button data-nerve="${k}" data-side="${side}" style="${i?'right':'left'}:5px;top:${py}px;--tint:${color}" aria-pressed="${selected}">${tagText[k]}</button>`)
       })
     })
    }
    if(id){
-     const d=paths.map(line=>line.map((v,i)=>(i?'L':'M')+project(v).join(' ')).join('')).join('')
+     const projected=paths.map(path=>path.points.map(project))
+     track=projected[active]
+     const d=projected.map(line=>line.map((p,i)=>(i?'L':'M')+p.join(' ')).join('')).join('')
      lines.unshift(`<path d="${d}" stroke="${targets[id].color}" stroke-width="5" opacity=".48"/><path d="${d}" stroke="white" stroke-width="1.55"/>`)
    }
    links.innerHTML=lines.join('')
    const next=buttons.join('')
    if(next!==labels.dataset.layout){labels.innerHTML=next;labels.dataset.layout=next}
  }
- function draw(){
+ // A single frame updates the canvas, nerve paths and light in this order.
+ // Signal-only frames reuse the projected path without redrawing the model.
+ function draw(time){
    frame=0
    if(!model||!box.isConnected||!w||!h)return
+   if(dirty){
+     dirty=false
+     renderModel()
+     overlay()
+   }
+   if(playing)advance(time)
+ }
+ function renderModel(){
    cam.updateMatrixWorld()
    if(gl)gl.render(scene,cam)
    else{
@@ -100,9 +120,9 @@ function bodyScene(box,onPick,setPlaying,ready){
      canvas.style.backgroundSize=`${122*s}px ${186*s}px`
      canvas.style.backgroundPosition=`${x-61*s}px ${y-93*s}px`
    }
-   overlay()
  }
- function redraw(){if(!frame)frame=requestAnimationFrame(draw)}
+ function schedule(){if(!frame)frame=requestAnimationFrame(draw)}
+ function redraw(){dirty=true;schedule()}
  function size(){
    w=box.clientWidth;h=box.clientHeight
    if(!w||!h)return
@@ -150,14 +170,18 @@ function bodyScene(box,onPick,setPlaying,ready){
    }catch{fixed()}
    size();position()
    model.root.updateMatrixWorld()
-   select(id,flow)
+   select(id,flow,selectedSide)
    if(!flat)ready(false)
  }
- function select(next,direction){
+ let selectedSide
+ function select(next,direction,side){
    signal(false)
-   id=next;flow=direction
+   id=next;flow=direction;selectedSide=side
    if(!model)return
-   paths=id?targets[id].branches.map(b=>b.curve.getSpacedPoints(80)):[]
+   paths=id?targets[id].branches.map(b=>({...b,points:b.curve.getSpacedPoints(b.segments)})):[]
+   active=id?paths.findIndex(b=>side?b.side===side:b.curve===targets[id].curve):0
+   if(active<0)active=0
+   if(preset==='arm')position()
    model.highlight(id)
    redraw()
  }
@@ -192,13 +216,14 @@ function bodyScene(box,onPick,setPlaying,ready){
    ray.setFromCamera(point,cam)
    const hit=ray.intersectObjects(model.targets.flatMap(t=>t.meshes),false)[0]
    let near=hit?.object.userData.bodyId,dist=hit?0:10
+   let side=hit&&targets[near].branches.length>1?(hit.point.x<0?'right':'left'):undefined
    if(!near)for(const t of model.targets)for(const item of t.branches){
      for(const p of item.curve.getPoints(38)){
        const [a,b]=project(p),d=Math.hypot(x-a,y-b)
-       if(d<dist){dist=d;near=t.id}
+       if(d<dist){dist=d;near=t.id;side=item.side}
      }
    }
-   if(near)onPick(near)
+   if(near)onPick(near,side)
  })
  on(canvas,'keydown',e=>{
    const key={ArrowLeft:'left',ArrowRight:'right','+':'plus','=':'plus','-':'minus',Home:'all'}[e.key]
@@ -209,7 +234,7 @@ function bodyScene(box,onPick,setPlaying,ready){
  load().catch(e=>{if(!controller.signal.aborted){console.warn(e.message);ready(null)}})
  return {select,command,dispose(){
     controller.abort()
-    cancelAnimationFrame(anim);cancelAnimationFrame(frame)
+    cancelAnimationFrame(frame)
     observer.disconnect();controls?.dispose()
     scene.traverse(m=>{m.geometry?.dispose();m.material?.dispose()})
     gl?.dispose()

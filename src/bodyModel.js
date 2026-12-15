@@ -77,7 +77,7 @@ export function createBody(brainTemplate,skinData){
    const obj=groups.get(id)
    if(main&&obj){
     if(!obj.curve||s===1){obj.curve=curve;obj.anchor=values.at(-1).clone()}
-    obj.branches.push({curve,side:sideName(s)})
+    obj.branches.push({curve,side:sideName(s),segments})
    }
    return curve
  }

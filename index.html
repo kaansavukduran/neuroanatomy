@@ -4,8 +4,8 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#191b21">
-<title>Nöroanatomi · 3B Beyin Atlası</title>
-<meta name="description" content="Beyni ve vücut sinir sistemini döndür, bir bölge seç ve sinirlerin yolunu izle. Sesli keşiften tıp düzeyine Türkçe nöroanatomi dersleri.">
+<title>Anatomi · 3B İnsan Atlası</title>
+<meta name="description" content="Beyni, gözü ve vücut sistemlerini 3B keşfet. Türkçe ve İngilizce anatomi dersleri, Latince terimler ve etkileşimli alıştırmalar.">
 <link rel="icon" type="image/svg+xml" href="./mark.svg">
 <link rel="apple-touch-icon" href="./icon.png">
 <link rel="manifest" href="./manifest.webmanifest">
@@ -13,7 +13,7 @@
 <body>
 <a href="#panel" class="skip">İçeriğe geç</a>
 <header id="head">
- <button class="logo" data-action="home"><img src="./mark.svg" width="36" height="36" alt="">Nöroanatomi</button>
+ <button class="logo" data-action="home"><img src="./mark.svg" width="36" height="36" alt="">Anatomi</button>
  <nav id="tabs" aria-label="Ana menü"></nav>
  <div id="actions"></div>
 </header>
@@ -24,6 +24,7 @@
   <div id="summary" aria-live="polite" hidden></div>
   <div id="scene">
    <canvas id="brain" tabindex="0" aria-label="Beyni ok tuşlarıyla döndür, artı ve eksi ile yakınlaştır. Bölge seçmek için etiketleri veya bölge listesini kullan."></canvas>
+   <svg id="light-rays" aria-hidden="true" hidden></svg>
    <svg id="leaders" aria-hidden="true"></svg>
    <div id="labels"></div>
    <div id="load" role="status">Beyin modeli açılıyor…</div>

@@ -9,7 +9,7 @@
     </queries>
     <application android:allowBackup="false" android:hardwareAccelerated="true"
         android:usesCleartextTraffic="false" android:icon="@drawable/icon"
-        android:label="Neuroanatomy" android:theme="@android:style/Theme.Material.NoActionBar">
+        android:label="Anatomi" android:theme="@android:style/Theme.Material.NoActionBar">
         <activity android:name=".MainActivity" android:exported="true"
             android:configChanges="keyboard|keyboardHidden|orientation|screenSize|smallestScreenSize|screenLayout|uiMode">
             <intent-filter>

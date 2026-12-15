@@ -13,7 +13,7 @@
 #body3d:active{cursor:grabbing}
 #body3d.body-still{touch-action:pan-y;cursor:pointer}
 .nerve-loading{position:absolute;inset:44% 5% auto;text-align:center}
-.nerve-lines,.nerve-labels,.pulse{pointer-events:none}
+.nerve-lines,.nerve-labels{pointer-events:none}
 .nerve-labels button{position:absolute;transform:translateY(-50%);color:#f3f3f6;font-size:.84rem;min-height:34px;
  padding:5px 8px;border:1px solid #414754;background:#1c1e25ef;pointer-events:auto;line-height:1.13;gap:6px;max-width:26%}
 .nerve-labels button:before,.nerve-key span:before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--tint);flex:none}
@@ -30,7 +30,6 @@
 .nerve-stage .dock button{padding-inline:7px}
 .nerve-stage .dock button:last-child{min-width:112px;color:#ffab84}
 .nerve-note{margin:10px 0 14px;font-size:.79rem;color:var(--dim);text-align:center}
-.pulse{position:absolute;top:-5px;left:-5px;width:10px;height:10px;border-radius:50%;background:white;box-shadow:0 0 6px white,0 0 20px 6px #ff9666;will-change:transform}
 .nerve-step{border-block:1px solid var(--line);padding-block:18px;margin:14px 0;outline-offset:3px}
 .nerve-step h2{margin-top:1rem;font-size:1.16rem}
 .nerve-step .controls{margin-top:10px}

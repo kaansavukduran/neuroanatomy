@@ -1,3 +1,4 @@
+import {translate} from './lang.js'
 // Teaching diagrams. Each frame is a function of the experiment's continuous
 // phase. Scrubbing backwards restores the same geometry and particle positions.
 const {PI,cos,sin,min,max}=Math, TAU=2*PI
@@ -39,7 +40,7 @@ function label(c,x,y,text,color=pale,size=21){
   c.fillStyle=color
   c.textAlign='center'
   c.textBaseline='middle'
-  c.fillText(text,x,y)
+  c.fillText(translate(text),x,y)
 }
 function specks(c,x,y,w,h,col,count=52){
   for(let i=0;i<count;i++){

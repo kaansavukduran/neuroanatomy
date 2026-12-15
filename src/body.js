@@ -1,3 +1,4 @@
+import {nerves} from './english/nerves.js'
 import './body.css'
 import {ico} from './icons.js'
 import {bodyLessons} from './bodyLessons.js'
@@ -22,8 +23,15 @@ function mountBody(panel,stage,key,save){
  ${cameraBtn('tags','Etiketler','Tags')}</div>
  <div class="nerve-scene">
  <canvas tabindex="0" id="body3d" aria-label="Vücudu döndürmek için sol ve sağ okları, yakınlaştırmak için artı ve eksi tuşlarını kullan."></canvas>
- <svg class="nerve-lines" aria-hidden="true" fill="none"></svg><div class="nerve-labels"></div>
- <span class="pulse" aria-hidden="true" hidden></span>
+ <svg class="nerve-lines" aria-hidden="true" fill="none">
+   <defs><radialGradient id="nerve-light">
+     <stop offset="30%" stop-color="white"/>
+     <stop offset="45%" stop-color="#fff0cb" stop-opacity=".85"/>
+     <stop offset="100%" stop-color="#ff965d" stop-opacity="0"/>
+   </radialGradient></defs>
+   <g class="nerve-paths"></g>
+   <circle class="pulse" r="15" fill="url(#nerve-light)" hidden/>
+ </svg><div class="nerve-labels"></div>
  <div class="nerve-loading" role="status">Vücut modeli açılıyor…</div>
  </div>
  <div class="nerve-caption" aria-live="polite"></div>
@@ -37,7 +45,7 @@ function mountBody(panel,stage,key,save){
  const picker=panel.querySelector('#nerve-select')
  const content=panel.querySelector('.nerve-content')
  const play=el('[data-body="play"]')
- const scene=bodyScene(el('.nerve-scene'),id=>choose(id),active=>{
+ const scene=bodyScene(el('.nerve-scene'),(id,side)=>choose(id,null,side),active=>{
    play.innerHTML=ico(active?'Pause':'Play',16)+(active?'Durdur':'İletimi izle')
    play.setAttribute('aria-pressed',String(active))
  },status=>{
@@ -73,7 +81,7 @@ function mountBody(panel,stage,key,save){
     `<strong>${d.name}</strong><span>${d.nerve}</span>`
    el('[data-body=tags]').setAttribute('aria-pressed',String(showTags))
    note()
-   content.innerHTML=`<p class="nerve-name">${d.nerve}</p><h1>${d.name}</h1>
+   content.innerHTML=`<p class="nerve-name">${d.nerve}</p><h1>${d.name}</h1><p class="latin" lang="la">${nerves[d.id].latin}</p>
     <p class="lead">${d.simple}</p>
     <button class="link" data-body="inspect">${ico('LocateFixed',17)}${preview?'Omuriliği vurgula':'Haritada odaklan'}</button>
     <section tabindex="-1" class="nerve-step">${stepContent()}</section>
@@ -90,12 +98,12 @@ function mountBody(panel,stage,key,save){
    scene.command(name)
    for(const btn of stage.querySelectorAll('.choice button'))btn.setAttribute('aria-pressed',String(btn.dataset.body===name))
  }
- function choose(id,camera){
+ function choose(id,camera,side){
    current=find(id);step=0;answer=-1
    preview=camera==='all'
+   scene.select(preview?'':id,current.flow,side)
    if(camera)shot(camera)
    else if(preset!=='all'&&preset!==focus(current))shot(focus(current))
-   scene.select(preview?'':id,current.flow)
    save(id);lesson()
    panel.scrollTop=0
  }
@@ -103,7 +111,7 @@ function mountBody(panel,stage,key,save){
    const b=e.target.closest('button')
    if(!b)return
    const {body,nerve,answer:choice}=b.dataset
-   if(nerve){choose(nerve);return}
+   if(nerve){choose(nerve,null,b.dataset.side);return}
    if(choice!==undefined||body==='next'||body==='prev'){
      if(choice!==undefined)answer=Number(choice)
      else{
@@ -120,9 +128,9 @@ function mountBody(panel,stage,key,save){
    const shotInfo=cameraShots.find(([key])=>key===body)
    if(shotInfo){choose(shotInfo[2],body);return}
    if(body==='inspect'){
+     if(preview)scene.select(current.id,current.flow)
      preview=false
      shot(focus(current))
-     scene.select(current.id,current.flow)
      lesson()
      stage.scrollIntoView({block:'nearest'})
      return

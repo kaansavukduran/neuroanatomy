@@ -1,8 +1,15 @@
-# Nöroanatomi 0.4.0
+# Anatomi 0.5.0
 
-Kaynak [kaansavukduran/neuroanatomy](https://github.com/kaansavukduran/neuroanatomy), dal `main`. Başlangıç kaydı [8944ad2](https://github.com/kaansavukduran/neuroanatomy/commit/8944ad2). Sürüm kaydı [v0.4.0](https://github.com/kaansavukduran/neuroanatomy/tree/v0.4.0). Paketleme dalı `packages/v0.4.0` ve [Pages](https://kaansavukduran.github.io/neuroanatomy/).
+Kaynak [kaansavukduran/neuroanatomy](https://github.com/kaansavukduran/neuroanatomy), dal `main`. Başlangıç kaydı [32c159b](https://github.com/kaansavukduran/neuroanatomy/commit/32c159b). Sürüm kaydı [v0.5.0](https://github.com/kaansavukduran/neuroanatomy/tree/v0.5.0). Paketleme dalı `packages/v0.5.0` ve [Pages](https://kaansavukduran.github.io/neuroanatomy/).
 
 ## Bu sürüm
+
+- Türkçe ve İngilizce menüler, dersler, vaka içerikleri ve yapı başlıkları. Dil anahtarı `na-lang`, yeni atlasın doğru yanıtları `na-anatomy-done` içinde. Eski ilerleme ve Android paket kimliği korunur.
+- `#anatomi/all` 12 sistem ve 70 yapı, `#goz/optics` 32 yapı. Her yapı için dört ders adımı ve açıklamalı bir test. Ayrıca 13 tur ve 73 rehberli adım. [Anatomi kaynakları](docs/bodySources05.md) ve [göz kaynakları](docs/eyeSources.md).
+- Sinir hattı ile ışık her kamera değişikliğinde aynı 3B eğrinin aynı izdüşümüyle güncellenir. Göz kesitinde ışık, retinada ışık ve sinir iletimi oynatılır. Model değişince sabit görünümleri ve ışık yollarını `python3 docs/render_anatomy.py` ile üret.
+- [0.4.0](https://github.com/kaansavukduran/neuroanatomy/tree/v0.4.0) sürümündeki beyin grupları ve çevrimdışı paket uyumluluğu korundu.
+
+## Önceki atlas
 
 - Grup seçimi tam beynin ve gözlerin görünümünü korur. [29 kişinin ham toplam hacmi](docs/totalBrainStudy.md) ortak şablon için göreli ölçek sağlar. [207 kişilik iç hacim](docs/volumeStudy.md) ve [140 kişilik yüzey](docs/cortical.md) ölçümleri ayrı gösterilir. Harita aynı veriyle hesaplanan 24 sabit görünüm ve dokunma maskesi içerir. Üretim betiği `docs/render_comparisons.py`.
 - [Vücut](https://kaansavukduran.github.io/neuroanatomy/#vucut) için 32 konu, 97 adım, 32 soru, model, iki sabit açı, [ders kaynakları](docs/bodySources.md) ve [üretim notları](docs/BODY.md) eklendi. Öğrenme menüsündeki mevcut ilerleme sayacı dersler ve klinik vakalar içindir.
@@ -26,6 +33,8 @@ python3 tests/atlas_ui.py
 python3 tests/lab_motion.py
 python3 tests/barrier.py
 python3 tests/features.py
+BASE=http://127.0.0.1:4202/ python3 tests/nerve_signal.py
+BASE=http://127.0.0.1:4202/ python3 tests/anatomy.py
 ```
 
 `tests/features.py` tam sonucu 2.296 bulmaca olan 6 yıl 3 ay 14 günlük senaryoyu, 10 yıllık üst sınırı, dört eşzamanlı etkinliği, bir porsiyon değişikliğini, iki talamusu, bir tıp vakası kaydını ve yol seçimini sınar. [Paketleme](packaging/README.md) ve sürüm dosyalarında Android uygulama kimliği ile imza sürekliliğini koru.

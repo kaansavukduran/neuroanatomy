@@ -1,6 +1,7 @@
 [Desktop Entry]
 Type=Application
-Name=Neuroanatomy
+Name=Anatomy
+Name[tr]=Anatomi
 Exec=neuroanatomy
 Icon=neuroanatomy
 Categories=Education;Science;MedicalSoftware;

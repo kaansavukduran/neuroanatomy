@@ -13,7 +13,7 @@ const numbers = version.split('.').map(Number);
 info.setFileVersion(...numbers, 0, 1033);
 info.setProductVersion(...numbers, 0, 1033);
 info.setStringValues({lang: 1033, codepage: 1200}, {
-  ProductName: name, FileDescription: name, InternalName: name, OriginalFilename: name + '.exe',
+  ProductName: 'Anatomy', FileDescription: 'Anatomy', InternalName: name, OriginalFilename: name + '.exe',
   CompanyName: name, LegalCopyright: 'Neuroanatomy'
 });
 info.outputToResourceEntries(resources.entries);

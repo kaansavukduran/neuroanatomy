@@ -1,3 +1,5 @@
+import {translate} from './lang.js'
+import {updateLight} from './light.js'
 import * as T from 'three'
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js'
 import {surface,inside} from './atlas.js'
@@ -454,7 +456,7 @@ function labelLayout(){
      }
      const compact=view.lobe&&w<740&&list.length>1
      tag.classList.toggle('small-part',!!compact)
-     tag.textContent=data.short||data.name
+     tag.textContent=translate(data.short||data.name)
      tag.title=data.name
      tag.setAttribute('aria-label',data.short?data.short+' · '+data.name:data.name)
      tag.setAttribute('aria-pressed',view.selection===k)
@@ -497,7 +499,7 @@ let previousRender
 function draw(){
  if(frame)cancelAnimationFrame(frame)
  frame=0
- if(!ready||!w||!h)return
+ if(!ready||!w||!h){updateLight(null);return}
  if(view.flat){
    const layer=flatLayer()
    canvas.style.backgroundSize=(flatSize()*1.125)+'px auto'
@@ -515,6 +517,12 @@ function draw(){
    if(previousRender!==state||spread!==Number(view.split))updateModel()
    previousRender=state
  }
+ const optical=view.ocular==='cut'&&(!view.selection||['cornea','iris','lens','retina'].includes(view.selection))
+ updateLight(optical?(view.selection||'eye'):null,(x,y,z)=>{
+   if(view.flat)return [w/2+(x-450)*flatSize()/800,h/2+(y-400)*flatSize()/800]
+   pos.set(x,y,z).project(camera)
+   return [(1+pos.x)*w/2,(1-pos.y)*h/2]
+ },view.flat)
  labelLayout()
 }
 export {draw}

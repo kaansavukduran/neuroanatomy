@@ -1,18 +1,35 @@
-# Nöroanatomi
+# Anatomi · Anatomy
 
-[3B atlası aç](https://kaansavukduran.github.io/neuroanatomy/) · [Uygulamayı indir](https://github.com/kaansavukduran/neuroanatomy/releases/tag/v0.4.0) · [Geliştirme planı](docs/superpowers/plans/2026-12-15-neuroanatomy.md)
+[3B atlası aç](https://kaansavukduran.github.io/neuroanatomy/) · [Uygulamayı indir](https://github.com/kaansavukduran/neuroanatomy/releases/tag/v0.5.0) · [Geliştirme planı](docs/superpowers/plans/2026-12-15-neuroanatomy.md)
 
-Kırmızı bir topun görüntüsünün gözden beyne nasıl ulaştığını dinle. Beyni döndür, bir bölgeye dokun ve onunla birlikte çalışan yapıları bul. 0.4.0 sürümünde 12 basamakta 112 Türkçe ders ve ardından 43 klinik vaka var. Bu iki bölüm toplam 465 adım ve 155 açıklamalı soru içerir. [Vücut atlası](https://kaansavukduran.github.io/neuroanatomy/#vucut) 32 ek konuda 97 adım ve 32 açıklamalı soru içerir. Ayrıca 42 yapının kendi kısa örneğini ve 493 yapay ses kaydını bulabilirsin. Çocuklarla birlikte kullanımda yetişkin eşliği önerilir.
+Anatomi, Türkçe ve İngilizce etkileşimli bir insan anatomisi atlasıdır. **EN** ve **TR** ile dil değiştir. Terimlerin Latince adlarını yapı başlığının altında bulabilirsin. Çocukların bir yetişkinle çalışması önerilir.
 
-![Grup seçildikten sonra gözlerle birlikte tüm beyin ve sesli keşif](docs/atlas.png)
+## İlk keşifler
+
+- [Vücut](https://kaansavukduran.github.io/neuroanatomy/#anatomi/all) içinde **Adım adım başla** ile anatomik duruşu öğren. Beş temel tur ve sekiz vücut turu 73 adım içerir. Örneğin [bir damla kanın yolculuğunu](https://kaansavukduran.github.io/neuroanatomy/#anatomi/tour-blood-loop/0) izleyebilirsin.
+- [Göz](https://kaansavukduran.github.io/neuroanatomy/#goz/optics) içinde ışığın yolunu oynat. Zaman çubuğunu istediğin yerde durdur. [Retina hücreleri](https://kaansavukduran.github.io/neuroanatomy/#goz/cells) içinde sarı ışığı ve ters yöndeki mavi sinir iletimini karşılaştır. [Göz kaslarını](https://kaansavukduran.github.io/neuroanatomy/#goz/muscles) incele.
+- 12 vücut sisteminde 70, gözde 32 yapı var. Bir etikete veya doğrudan yapıya dokun. Yer ve görev, yapı, bağlantılar ve klinik örneğin ardından bir soru çöz. Bu 408 ders adımı ve 102 açıklamalı sorunun tamamı iki dilde sunulur. Doğru yanıtlar bu cihazda saklanır.
+- [Sinirler](https://kaansavukduran.github.io/neuroanatomy/#vucut/median) içinde **İletimi izle** ile sinyalin hareketini incele. Modeli sürüklerken veya yakınlaştırırken ışık işareti sinir hattını izler.
+- [Beyin](https://kaansavukduran.github.io/neuroanatomy/) içinde kırmızı bir topun görüntüsünün gözden beyne nasıl ulaştığını dinle. 12 basamakta 112 ders, ardından 43 klinik vaka var. [Sinir sistemi](https://kaansavukduran.github.io/neuroanatomy/#vucut) 32 ek konuda 97 adım ve 32 açıklamalı soru içerir. Ayrıca 42 yapının kendi kısa örneği ve 493 Türkçe yapay ses kaydı bulunur. İngilizce anlatım ve kayıt kapsamı dışındaki metinler için cihazda ilgili dilin yerel sesinin yüklü olması gerekir.
+
+![Vücut sistemleri ve etiketler](docs/insan.png)
+![Retinadaki koni hücreleri ve iletim animasyonunun bir karesi](docs/koniler.png)
+
+### Study in English
+
+Select **EN**. Start with **Body → Learn step by step**. Try [anatomical position](https://kaansavukduran.github.io/neuroanatomy/#anatomi/tour-position/0), [breathing](https://kaansavukduran.github.io/neuroanatomy/#anatomi/tour-one-breath/0) and [retinal photoreceptors](https://kaansavukduran.github.io/neuroanatomy/#goz/cones). Each new structure includes a Latin name, four short explanations, a quiz and a source link. Select **TR** to return to Turkish. You can use the search box in either language or enter a Latin term.
+
+### Kapsam ve kaynaklar
+
+Vücut ve göz modelleri etkileşimli, şematik öğretim modelleridir. Organ biçimi, ölçek, katman kalınlığı, ışığın kırılması, sinir iletim süresi ve hücre sayısı temsili gösterilir. İki pelvik organ grubu ayrı gösterilir. [Göz atlasının kaynakları](docs/eyeSources.md) ve [vücut derslerinin kaynakları](docs/bodySources05.md) başlıklara göre düzenlenmiştir. WebGL 2 bulunmadığında etiketler ve zaman çubuğu aynı modellerden üretilen sabit bakışlarla çalışır. İçerik tıp fakültesinin tüm anatomi programını kapsamaz. Eğitim amaçlıdır ve bağımsız klinik uzman incelemesi beklemektedir.
 
 ## Nasıl kullanılır?
 
-1. **3B Atlas** açıldığında **Dinle** ve **Sonraki adım** düğmeleriyle 11 adımlık turu izle. İlk kez Dinle’ye basınca adımları değiştirdikçe yeni metin okunur. Durdur ile sesi kesebilirsin. Turun sonunda görme bölgesini bul. **Lobu bul** ile görme, işitme, dokunma ve hareket görevlerini çöz. Fare veya parmakla sürükleyerek döndür, iki parmakla ya da artı ve eksiyle yakınlaştır.
+1. **Beyin** açıldığında **Dinle** ve **Sonraki adım** düğmeleriyle 11 adımlık turu izle. İlk kez Dinle’ye basınca adımları değiştirdikçe yeni metin okunur. Durdur ile sesi kesebilirsin. Turun sonunda görme bölgesini bul. **Lobu bul** ile görme, işitme, dokunma ve hareket görevlerini çöz. Fare veya parmakla sürükleyerek döndür, iki parmakla ya da artı ve eksiyle yakınlaştır.
 2. Bir etiketi, beyin yüzeyini veya listedeki adı seç. **Bağlantılar** ve **Alıştırma** bölümlerini aç. **Katmanlar → İç yapılar** ile derine bak. **Ayır** bir eğitim şemasıdır. Bütün beyni ayırınca gözler ve görme sinirleri birlikte hareket eder. **Göz** etiketine dokunarak kesite geçebilirsin. Ayrı dokuların cerrahi olarak çıkarılmasını göstermez. WebGL 2 açılmazsa aynı modelin sabit ve tıklanabilir görünümü kullanılır.
 3. **Dersler → İlk derse başla** ile bir konu aç. **Keşif**, **Temel** ve **Tıp** aynı basamağın farklı açıklamalarıdır. Doğru cevap verdiğinde ders tamamlanır. 112 dersin keşif ve soru sesleri pakete dahildir. Klinik vakalarda ve ileri metinlerde cihazın yerel Türkçe sesi gerekir.
-4. **Sinir yolları** bölümünde görme, işitme, ince dokunma, ağrı ve sıcaklık, el hareketi, denge, koku veya tat yolunu seç. Şemadaki bir sayıya dokunarak o durağa atla. Sayılar sırayı, kesikli çizgiler ek yolları gösterir. Şemalar liflerin gerçek üç boyutlu izleri değildir.
-5. **Laboratuvar** bölümünde sinaps, kan-beyin bariyeri, ATP ve kreatin ile nöroplastisite deneylerinde koşulu değiştir. Durdur, yarı hıza geç, zaman çizgisini ileri geri sürükle ve bir yapıya dokun. [Kan-beyin bariyerinde](https://kaansavukduran.github.io/neuroanatomy/#lab/bariyer) glikoz, oksijen ve albümini sırayla seç.
+4. **Yollar** bölümünde görme, işitme, ince dokunma, ağrı ve sıcaklık, el hareketi, denge, koku veya tat yolunu seç. Şemadaki bir sayıya dokunarak o durağa atla. Sayılar sırayı, kesikli çizgiler ek yolları gösterir. Şemalar liflerin gerçek üç boyutlu izleri değildir.
+5. **Lab** bölümünde sinaps, kan-beyin bariyeri, ATP ve kreatin ile nöroplastisite deneylerinde koşulu değiştir. Durdur, yarı hıza geç, zaman çizgisini ileri geri sürükle ve bir yapıya dokun. [Kan-beyin bariyerinde](https://kaansavukduran.github.io/neuroanatomy/#lab/bariyer) glikoz, oksijen ve albümini sırayla seç.
 6. Modelin hemen üstündeki **Kadın**, **Erkek**, **Trans kadın** veya **Trans erkek** seçeneğine dokun. **Farklar** ile karşılaştırma grubunu ve ölçümü seç. Beş yapıyı ayrı görmek için **İç yapılar** düğmesini kullan. Talamusa dokun ve grubu değiştir. Sol ve sağ hacimler modelin altında görünür. **Tüm beyin** seçimi korur, **Genel** ölçüm katmanını kapatır. Seçim yalnız oturumda tutulur. **Gruplar** ile çalışma yöntemini okuyabilirsin.
 7. **Dersler → MR kesitleri** içinde **Koronal → Yapıları boya** yolunu izle. İki talamusu karşılaştır. **Tıp vakaları** ile gözlemden yola çıkıp sinir yolunu bulmayı dene.
 8. **Sandbox → Etkinlik ekle** ile okuma, spor veya başka bir etkinliği seç. Süreyi, miktarı ve sıklığı değiştir. Telefonda **Sonuçları gör** düğmesine dokun.
