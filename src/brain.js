@@ -8,6 +8,7 @@ import eyeCoords from './eyes.json'
 import whole from './whole.json'
 import separated from './whole-split.json'
 import {structures,structureKeys,pose} from './volumes.js'
+import {brainScale,difference,cortexKeys} from './comparison.js'
 import volumeViews from './volumeViews.json'
 import lateral from './lateral.json'
 import deep from './deep.json'
@@ -62,9 +63,16 @@ export function trace(side){
 }
 const parts=[], volumeMeshes=[], eyeMeshes=[], pointers=new Map(), mask=document.createElement('canvas')
 let renderer,ready=false,w=1,h=1,u=1,pitch=-.07,yaw=-.74,spread=0,frame,over,drag,staticLayer,onPick,onChange
-export const view={group:null,layer:'all',name:'oblique',side:'L',lobe:null,ocular:null,guide:false,selection:null,tags:true,mono:false,solo:false,split:false,zoom:1,flat:false}
+export const view={diff:null,reference:'cm',diffKey:null,group:null,layer:'all',name:'oblique',side:'L',lobe:null,ocular:null,guide:false,selection:null,tags:true,mono:false,solo:false,split:false,zoom:1,flat:false}
 const key=m=>m.userData.key||m.name.split('_')[0].replace('basal','striatum')
+const deepLinks=new Set(Object.values(structures).map(s=>s.link))
+const fullGroup=()=>view.group&&!slice&&!view.lobe&&!view.ocular&&!view.solo&&view.layer==='all'&&!view.selection
+const groupSize=()=>fullGroup()?brainScale(view.group):1
+const regionKey=m=>volumeMeshes.includes(m)&&view.layer!=='measure'&&!view.diff?structures[key(m)].link:key(m)
+const diffPart=k=>view.diff==='area'?cortexKeys.includes(k):structureKeys.includes(k)
 function present(k) {
+  if(view.diff==='area')return !!cortex[k]||!parcels.lobes[k]
+  if(fullGroup()&&deepLinks.has(k))return false
   if(view.ocular||view.layer==='measure')return false
   if(view.solo)return k===view.selection
   if(view.lobe||cortex[k])return !!view.lobe&&view.lobe===cortex[k]?.parent
@@ -125,7 +133,7 @@ export function inspectVolumes(){
 }
 let spreadStart=0,spreadFrom=0
 export function separate(){
- if(view.ocular||view.layer==='measure'||view.flat&&!view.lobe&&view.layer!=='all')return
+ if(view.diff||view.ocular||view.layer==='measure'||view.flat&&!view.lobe&&view.layer!=='all')return
  spreadStart=performance.now();spreadFrom=spread
  view.split=!view.split;view.solo=false;view.zoom=1
  if(view.lobe)setView()
@@ -199,7 +207,41 @@ export function clearSlice(){
  draw()
 }
 
+// In a glass view only the nearest transparent surface should contribute.
+const shellMaterial=new T.MeshBasicMaterial({transparent:true,side:T.DoubleSide,colorWrite:false})
+const depthMeshes=new Map()
+function paint(m,k){
+ const mat=m.shaded
+ const value=view.diff&&diffPart(k)?difference(view.diff,view.group,view.reference,m.name):null
+ const ghost=!!view.diff&&!value?.delta
+ if(ghost!==mat.transparent){
+   mat.transparent=ghost
+   mat.depthWrite=!ghost
+   mat.forceSinglePass=true
+   mat.opacity=ghost?.32:1
+   mat.needsUpdate=true
+   m.renderOrder=ghost?9:0
+ }
+ if(!view.diff)return
+ if(ghost){
+   if(!depthMeshes.has(m)){
+    const copy=new T.Mesh(m.geometry,shellMaterial)
+    copy.renderOrder=8
+    depthMeshes.set(m,copy)
+    world.add(copy)
+   }
+   const copy=depthMeshes.get(m)
+   copy.position.copy(m.position)
+   copy.scale.copy(m.scale)
+   copy.visible=true
+ }
+ const selected=view.diffKey===k
+ mat.color.set(ghost?'#a7b2ca':value.color)
+ if(view.diffKey&&!selected&&!ghost)mat.color.multiplyScalar(.58)
+ mat.emissive.copy(mat.color).multiplyScalar(ghost?.05:selected?.34:.16)
+}
 function updateModel(){
+ for(const copy of depthMeshes.values())copy.visible=false
  const desired=view.split?1:0
  // A slow software renderer should finish in the next available frame.
  const fraction=clamp((performance.now()-spreadStart)/390,0,1)
@@ -235,7 +277,7 @@ function updateModel(){
    target.set(-5,-3,0)
  }
  if(slice){width=287;height=255;target.set(0,0,0)}
- u=Math.min(w/width,h/height)*view.zoom
+ u=Math.min(w/width,h/height)*view.zoom*groupSize()
  camera.left=-w/(2*u);camera.right=-camera.left
  camera.top=h/(2*u);camera.bottom=-camera.top
  camera.position.set(420*Math.sin(yaw)*Math.cos(pitch),420*Math.sin(pitch),420*Math.cos(yaw)*Math.cos(pitch)).add(target)
@@ -249,9 +291,10 @@ function updateModel(){
  }
  for(const m of parts){
    const k=key(m), active=k===view.selection,hover=over===k
-   m.visible=present(k)&&(!cortex[k]||m.name.endsWith('_'+view.side))
+   m.visible=present(k)&&(view.diff||!cortex[k]||m.name.endsWith('_'+view.side))
    if(!m.visible)continue
-   if(cortex[k])m.position.fromArray(meshInfo().parts[k].explode).multiplyScalar(spread)
+   if(view.diff)m.position.set(0,0,0)
+   else if(cortex[k])m.position.fromArray(meshInfo().parts[k].explode).multiplyScalar(spread)
    else{
     const [x,y]=splitVectors[k]
     m.position.set(x*spread,y*spread,(m.name.endsWith('_L')?1:m.name.endsWith('_R')?-1:0)*11*spread)
@@ -260,17 +303,25 @@ function updateModel(){
    if(view.selection&&!active&&!hover)c.lerp(new T.Color('#62687a'),.53).multiplyScalar(.55)
    if(hover||active)c.multiplyScalar(1.16)
    m.material.emissive.copy(c).multiplyScalar(hover?.15:active?.08:0)
+   paint(m,k)
  }
  for(const m of volumeMeshes){
-   m.visible=view.layer==='measure'
+   m.visible=view.layer==='measure'||!!fullGroup()&&view.diff!=='area'
    if(!m.visible)continue
    const k=key(m), active=k===view.selection
-   const {scale,position}=pose(view.group,k,m.name.slice(-1))
+   const combined=view.layer!=='measure'
+   const {scale,position}=pose(view.group,k,m.name.slice(-1),combined?groupSize():0)
+   if(combined&&spread){
+    const [x,y]=splitVectors[structures[k].link]
+    position[0]+=x*spread;position[1]+=y*spread
+    position[2]+=(m.name.endsWith('_L')?11:-11)*spread
+   }
    m.scale.setScalar(scale)
    m.position.fromArray(position)
    const c=m.material.color.set(structures[k].color)
    if(view.selection&&!active&&k!==over)c.multiplyScalar(.43)
    m.material.emissive.copy(c).multiplyScalar(active||over===k?.17:0)
+   paint(m,k)
  }
  eyes.root.visible=!slice&&eyeVisible()
  if(eyes.root.visible){
@@ -288,7 +339,7 @@ const sampleW=320,sampleH=256, sample=new Uint8Array(sampleW*sampleH*4)
 const idTarget=new T.WebGLRenderTarget(sampleW,sampleH)
 const indices=[...new Set([...Object.keys(regions),...structureKeys])]
 const idMaterials=Object.fromEntries(indices.map((k,i)=>[k,new T.MeshBasicMaterial({side:T.DoubleSide,color:new T.Color((i+1)/255,0,0)})]))
-function visibleMeshes(){return view.layer==='measure'?volumeMeshes:[...parts,...(eyes.root.visible?eyeMeshes:[])].filter(m=>m.visible)}
+function visibleMeshes(){return view.layer==='measure'?volumeMeshes:[...parts,...volumeMeshes,...(eyes.root.visible?eyeMeshes:[])].filter(m=>m.visible)}
 let lastProjection
 function sampleVisible(){
  if(view.flat||drag?.moved||spread!==Number(view.split))return
@@ -297,7 +348,7 @@ function sampleVisible(){
  lastProjection=hash
  const visible=visibleMeshes()
  const playing=signals.visible;signals.visible=false
- for(const m of visible)m.material=idMaterials[key(m)]
+ for(const m of visible)m.material=idMaterials[regionKey(m)]
  renderer.setRenderTarget(idTarget)
  renderer.render(world,camera)
  renderer.readRenderTargetPixels(idTarget,0,0,sampleW,sampleH,sample)
@@ -320,7 +371,7 @@ function nearestVisible(k,px,py){
 }
 function flatSize(){
  const reserve=view.lobe&&view.tags&&!view.selection&&w<740?2*Math.min(w*.20,96):0
- return Math.min((w-reserve)/1.125,h)*.92
+ return Math.min((w-reserve)/1.125,h)*.92*(view.diff?1:groupSize())
 }
 function surfacePoint(k) {
  if(view.flat) {
@@ -351,7 +402,7 @@ function surfacePoint(k) {
  return nearestVisible(k,w*(1+pos.x)/2,h*(1-pos.y)/2)
 }
 function labelLayout(){
- if(slice&&!view.flat){
+ if(view.diff||slice&&!view.flat){
   labels.replaceChildren();lines.replaceChildren();return
  }
  const moving=!view.flat&&(drag?.moved||spread!==Number(view.split))
@@ -428,6 +479,7 @@ function labelLayout(){
  lines.innerHTML=html.join('')
 }
 function flatLayer(){
+ if(view.diff)return 'diff-'+view.diff+'-'+view.group+'-'+view.reference
  if(view.lobe){
   const prefix=view.lobe+'-'
   if(view.split)return prefix+'split'
@@ -458,7 +510,7 @@ function draw(){
     img.src='./'+layer+'-map.png'
    }
  } else {
-   const state=[w,h,yaw,pitch,view.zoom,view.mono,view.split,view.selection,view.layer,view.ocular,view.lobe,view.side,view.solo,view.group,over].join('/')
+   const state=[w,h,yaw,pitch,view.zoom,view.mono,view.split,view.selection,view.layer,view.ocular,view.lobe,view.side,view.solo,view.group,view.diff,view.reference,view.diffKey,over].join('/')
    if(!w||!h)return
    if(previousRender!==state||spread!==Number(view.split))updateModel()
    previousRender=state
@@ -479,8 +531,9 @@ function pick(e){
  }
  point.set(x/w*2-1,1-y/h*2)
  ray.setFromCamera(point,camera)
- const hit=ray.intersectObjects(visibleMeshes(),false)[0]
- return hit&&key(hit.object)
+ const visible=visibleMeshes()
+ const hit=ray.intersectObjects(view.diff?visible.filter(m=>diffPart(key(m))&&!m.shaded.transparent):visible,false)[0]
+ return hit&&regionKey(hit.object)
 }
 function listen(){
  // Resolve the hit before the view changes. Wait for click to change layout so
@@ -497,7 +550,7 @@ function listen(){
  canvas.addEventListener('pointermove',e=>{
    const prev=pointers.get(e.pointerId)
    if(!prev){
-    if(e.pointerType==='mouse'&&!slice){
+    if(e.pointerType==='mouse'&&!slice&&!view.diff){
      const px=Math.floor(e.offsetX*sampleW/w),py=sampleH-1-Math.floor(e.offsetY*sampleH/h)
      const k=view.flat?pick(e):indices[sample[(py*sampleW+px)*4]-1]
      if(k!==over){over=k;canvas.style.cursor=k?'pointer':'grab';redraw()}

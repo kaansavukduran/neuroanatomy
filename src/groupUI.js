@@ -1,5 +1,6 @@
 import {profiles} from './profiles.js'
 import {structures,structureKeys,pair,volumeGroup,studyLink} from './volumes.js'
+import {totals,difference} from './comparison.js'
 import {ico} from './icons.js'
 
 const options=[['all','Genel','Ortak atlas'],...profiles.map(p=>[p.id,({cw:'Kadın',cm:'Erkek'})[p.id]||p.name,p.name])]
@@ -18,9 +19,23 @@ export function updatePicker(profile,view,areas){
  summary.hidden=!profile
  const group=profile&&volumeGroup(profile.id)
  const id=view.selection
- if(profile)summary.innerHTML='<button class="groupInfo" data-action="profiles">'+ico('Info',16)+profile.name+' · '+group.n+' kişi</button>'+
-   (measure?(id?'<button class="groupShow" data-action="anatomy:'+structures[id].link+'">Atlastaki yeri'+ico('ArrowRight',15)+'</button>':'<span>Bir yapı seç</span>'):'<button class="groupShow" data-action="volumes">5 yapıyı incele'+ico('ArrowRight',15)+'</button>')
+ if(profile)summary.innerHTML=measure?'<button class="groupInfo" data-action="profiles">'+ico('Info',16)+profile.name+' · '+group.n+' kişi</button>'+
+   (id?'<button class="groupShow" data-action="anatomy:'+structures[id].link+'">Atlastaki yeri'+ico('ArrowRight',15)+'</button>':'<span>Bir yapı seç</span>'):
+   '<button class="groupInfo" data-action="profiles" title="Tüm beyin · Örneklem ortalaması">'+ico('Info',16)+totals[profile.id].ml+' mL</button>'+
+   '<button class="groupShow" data-action="diff" aria-pressed="'+!!view.diff+'">'+ico('Scale',16)+'Farklar</button>'+
+   '<button class="groupShow" data-action="volumes">'+ico('Layers',16)+'İç yapılar</button>'
  const area=view.lobe&&id?areas[id]:null
+ if(view.diff&&view.diffKey){
+  const k=view.diffKey
+  const cortex=view.diff==='area',unit=cortex?'mm²':'mL'
+  const signed=side=>{
+   const {color,delta}=difference(view.diff,view.group,view.reference,k+'_'+side)
+   return '<span style="color:'+color+'">'+(delta>0?'+':'')+delta.toLocaleString('tr-TR')+' '+unit+'</span>'
+  }
+  caption.hidden=false
+  caption.innerHTML='<strong>'+(cortex?areas[k].short:structures[k].name)+'</strong><div>Sol '+signed('L')+' · Sağ '+signed('R')+'</div>'
+  return
+ }
  caption.hidden=!(id&&measure)&&!area
  if(measure&&id){
   const [left,right]=pair(profile.id,id)

@@ -1,12 +1,18 @@
-# Nöroanatomi 0.3.0
+# Nöroanatomi 0.4.0
 
-Kaynak [kaansavukduran/neuroanatomy](https://github.com/kaansavukduran/neuroanatomy), dal `main`. Başlangıç kaydı [a1af052](https://github.com/kaansavukduran/neuroanatomy/commit/a1af052). Sürüm kaydı [v0.3.0](https://github.com/kaansavukduran/neuroanatomy/tree/v0.3.0). Paketleme dalı `packages/v0.3.0` ve [Pages](https://kaansavukduran.github.io/neuroanatomy/).
+Kaynak [kaansavukduran/neuroanatomy](https://github.com/kaansavukduran/neuroanatomy), dal `main`. Başlangıç kaydı [8944ad2](https://github.com/kaansavukduran/neuroanatomy/commit/8944ad2). Sürüm kaydı [v0.4.0](https://github.com/kaansavukduran/neuroanatomy/tree/v0.4.0). Paketleme dalı `packages/v0.4.0` ve [Pages](https://kaansavukduran.github.io/neuroanatomy/).
 
-## Değişen akışlar
+## Bu sürüm
+
+- Grup seçimi tam beynin ve gözlerin görünümünü korur. [29 kişinin ham toplam hacmi](docs/totalBrainStudy.md) ortak şablon için göreli ölçek sağlar. [207 kişilik iç hacim](docs/volumeStudy.md) ve [140 kişilik yüzey](docs/cortical.md) ölçümleri ayrı gösterilir. Harita aynı veriyle hesaplanan 24 sabit görünüm ve dokunma maskesi içerir. Üretim betiği `docs/render_comparisons.py`.
+- [Vücut](https://kaansavukduran.github.io/neuroanatomy/#vucut) için 32 konu, 97 adım, 32 soru, model, iki sabit açı, [ders kaynakları](docs/bodySources.md) ve [üretim notları](docs/BODY.md) eklendi. Öğrenme menüsündeki mevcut ilerleme sayacı dersler ve klinik vakalar içindir.
+- Dört grup bağımsız MR yüzeyleri olarak yorumlanmamalıdır. Şeffaflık eşitlik kanıtı sağlamaz. [Yorum sınırları](docs/group-evidence.md).
+
+## Korunan akışlar
 
 - Dört lobda kalıcı göz kısayolu, 13 anatomik yapı ve 29 alt bölge için ayrı üç adımlı örnek ve soru. Tüm beyin görünümünde gözler **Ayır** sırasında bağlı kalır. Lob görünümü yalnız seçili lobu ayrıntılı gösterir.
 - İlk 112 dersin kimlikleri, tamamlanma kayıtları ve sesleri korunur. Öğrenme yoluna 12 basamak, ardından 43 tıp vakası eklendi. [Kaynak ve kapsam](docs/curricula.md).
-- 114 T1 kesiti ile 3B düzlem, tek bir FreeSurfer ortalama şablonunun koordinatlarını paylaşır. [Yöntem](public/licenses/SLICES.md). Dört grup için yalnızca beşer çift yapının ortalama hacmi karşılaştırılabilir.
+- 114 T1 kesiti ile 3B düzlem, tek bir FreeSurfer ortalama şablonunun koordinatlarını paylaşır. [Yöntem](public/licenses/SLICES.md).
 - Dört laboratuvar animasyonu, WebGL 2 destekli cihazlarda döndürülebilen kan-beyin bariyeri ve klavyeyle seçilebilir sinir yolu durakları.
 - Sandbox etkinlik miktarlarını hesaplar. Araştırma sonuçları çalışma koşullarıyla birlikte verilir. Örnek plan yalnız o sekmede kalır. Süreler takvim günlerini temel alır. Besin matriksi ve üç konumlu hatırlama alıştırması ayrı araçlardır.
 

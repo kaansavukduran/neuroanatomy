@@ -354,3 +354,22 @@ g[role=button]:focus-visible{outline:2px solid #ffd0ae;outline-offset:2px}
  .lobe-eye{padding-inline:0;font-size:.8rem}
  .lobe-eye img{width:29px}
 }
+
+/* Research overlays */
+#summary .groupShow[aria-pressed=true]{color:#ffae85;background:#ff804d1c;padding-inline:9px}
+#atlasbar .body-open{margin-right:auto}
+.higher{color:#ff9964}
+.lower{color:#64d9ff}
+.difference .measure-row{grid-template-columns:minmax(0,1fr) repeat(2,23%);font-variant-numeric:tabular-nums;column-gap:6px}
+.difference p{font-size:.94rem}
+.difference label,.nerve-picker label{font-size:.865rem;color:var(--dim)}
+#ref-group,#nerve-select{display:block;margin:6px 0 14px;padding:10px;border:1px solid #444856;min-height:46px;border-radius:8px;background:var(--field);width:100%;color:var(--text);font:inherit;font-weight:550}
+#ref-group:focus-visible,#nerve-select:focus-visible{outline:2px solid var(--focus)}
+@media(max-width:380px),(min-width:961px) and (max-width:1100px){
+ #atlasbar:has(.body-open){padding-inline:5px;gap:1px}
+ #atlasbar:has(.body-open) .selectBtn{padding-inline:5px;gap:3px;font-size:.82rem}
+ #atlasbar:has(.body-open) [data-action="profiles"] svg:last-child{display:none}
+ #summary{padding-inline:5px}
+ #summary .groupShow[aria-pressed=true]{padding-inline:3px}
+ .difference .measure-row{font-size:.81rem;padding-inline:4px}
+}

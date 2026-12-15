@@ -15,11 +15,11 @@ export const valueText=n=>n.toLocaleString('tr-TR',{minimumFractionDigits:1,maxi
 export const pair=(g,k)=>['L','R'].map(side=>valueText(study[g][k+'_'+side]))
 // A volume ratio is cubic. Keep the shape of the template, scale about its own centre.
 // Offsets make the two sides visible in the schematic comparison space.
-export function pose(group,key,side){
+export function pose(group,key,side,inlineScale=0){
  const id=key+'_'+side
  const {center,ml}=geometry[id]
  const [x,y]=structures[key].move
- const shift=[x,y,side==='L'?10:-10]
- const scale=Math.cbrt(study[group][id]/ml)
+ const shift=inlineScale?[0,0,0]:[x,y,side==='L'?10:-10]
+ const scale=Math.cbrt(study[group][id]/ml)/(inlineScale||1)
  return {scale,position:center.map((c,i)=>c*(1-scale)+shift[i]),anchor:center.map((c,i)=>c+shift[i])}
 }

@@ -1,0 +1,174 @@
+{
+  "cw": {
+    "n": 30,
+    "fusiform_R": [
+      239.55,
+      0.11
+    ],
+    "fusiform_L": [
+      346.82,
+      0.14
+    ],
+    "inferiorparietal_R": [
+      593.49,
+      0.14
+    ],
+    "inferiorparietal_L": [
+      436.18,
+      0.14
+    ],
+    "postcentral_R": [
+      385.69,
+      0.14
+    ],
+    "postcentral_L": [
+      372.31,
+      0.13
+    ],
+    "precentral_R": [
+      353.35,
+      0.14
+    ],
+    "precentral_L": [
+      406.92,
+      0.16
+    ],
+    "frontalpole_R": [
+      35.12,
+      0.3
+    ],
+    "frontalpole_L": [
+      31.16,
+      0.32
+    ]
+  },
+  "cm": {
+    "n": 30,
+    "fusiform_R": [
+      310.94,
+      0.14
+    ],
+    "fusiform_L": [
+      343.27,
+      0.14
+    ],
+    "inferiorparietal_R": [
+      635.85,
+      0.18
+    ],
+    "inferiorparietal_L": [
+      514.32,
+      0.19
+    ],
+    "postcentral_R": [
+      383.27,
+      0.15
+    ],
+    "postcentral_L": [
+      388.24,
+      0.13
+    ],
+    "precentral_R": [
+      499.8,
+      0.21
+    ],
+    "precentral_L": [
+      540.38,
+      0.21
+    ],
+    "frontalpole_R": [
+      53.24,
+      0.29
+    ],
+    "frontalpole_L": [
+      33.92,
+      0.25
+    ]
+  },
+  "tw": {
+    "n": 40,
+    "fusiform_R": [
+      559.29,
+      0.16
+    ],
+    "fusiform_L": [
+      507.48,
+      0.17
+    ],
+    "inferiorparietal_R": [
+      751.09,
+      0.13
+    ],
+    "inferiorparietal_L": [
+      673.62,
+      0.14
+    ],
+    "postcentral_R": [
+      435.64,
+      0.11
+    ],
+    "postcentral_L": [
+      560.69,
+      0.13
+    ],
+    "precentral_R": [
+      537.53,
+      0.13
+    ],
+    "precentral_L": [
+      686.1,
+      0.16
+    ],
+    "frontalpole_R": [
+      38.09,
+      0.24
+    ],
+    "frontalpole_L": [
+      30.01,
+      0.23
+    ]
+  },
+  "tm": {
+    "n": 40,
+    "fusiform_R": [
+      396.15,
+      0.17
+    ],
+    "fusiform_L": [
+      364.21,
+      0.19
+    ],
+    "inferiorparietal_R": [
+      634.78,
+      0.13
+    ],
+    "inferiorparietal_L": [
+      447.96,
+      0.16
+    ],
+    "postcentral_R": [
+      366.37,
+      0.15
+    ],
+    "postcentral_L": [
+      378.61,
+      0.13
+    ],
+    "precentral_R": [
+      429.02,
+      0.15
+    ],
+    "precentral_L": [
+      435.48,
+      0.16
+    ],
+    "frontalpole_R": [
+      52.2,
+      0.33
+    ],
+    "frontalpole_L": [
+      36.9,
+      0.34
+    ]
+  }
+}

@@ -8,8 +8,8 @@ Tüm hedefler `npm run build` ile üretilen `dist/` dizinini kullanır. Model, s
 - **Linux x86-64**. İndirme dizininde aşağıdaki iki komutu çalıştırın. FUSE çalışmıyorsa komutun sonuna `--appimage-extract-and-run` ekleyin. Tam paketin Chromium güvenlik modeli kullanıcı ad alanlarına ihtiyaç duyar. Dağıtım bu özelliği engelliyorsa Lite paketini seçin.
 
 ```sh
-chmod +x Neuroanatomy-0.3.0-Linux-x86_64.AppImage
-./Neuroanatomy-0.3.0-Linux-x86_64.AppImage
+chmod +x Neuroanatomy-0.4.0-Linux-x86_64.AppImage
+./Neuroanatomy-0.4.0-Linux-x86_64.AppImage
 ```
 
 - **Lite**. Daha küçük Windows ve Linux paketlerinde dosya adı `Neuroanatomy-Lite-` ile başlar. Windows'ta Edge veya Chrome, Linux'ta Chromium tabanlı tarayıcı tercih edilir. Bulunamazsa sistem tarayıcısı açılır. Uygulama içinde yer alan dosyalar yalnızca cihazdaki geri döngü adresinden, her açılışa özel rastgele bir yolla sunulur. Pencere kapandığında bu yerel hizmet kısa süre sonra sonlanır. Kayıtlar tarayıcı profiline ve kullanılan bağlantı noktasına bağlıdır. Aynı anda ikinci bir kopya açıldığında başka bir bağlantı noktası kullanılabilir. Windows'ta Edge ve Chrome için profil `NeuroanatomyLite` klasöründe tutulur.
@@ -36,7 +36,7 @@ export PATH="$ANDROID_HOME/build-tools/35.0.0:$PATH"
 export ANDROID_JAR="$ANDROID_HOME/platforms/android-35/android.jar"
 export NEURO_KEYSTORE="/gizli/dizin/neuroanatomy.p12"
 export NEURO_PASS_FILE="/gizli/dizin/parola.txt"
-python3 packaging/build.py android --icon public/icon.png --version 0.3.0 --code 4
+python3 packaging/build.py android --icon public/icon.png --version 0.4.0 --code 5
 ```
 
 Tüm paketler varsayılan olarak `release/` dizinine yazılır. `--out` ile hedefi değiştirebilirsiniz. İmzalama dosyaları ve kişisel veriler hiçbir zaman `dist/` dizinine konmamalıdır. Android çıktısı `apksigner verify` ve `zipalign -c` ile otomatik kontrol edilir.

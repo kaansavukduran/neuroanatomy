@@ -1,10 +1,10 @@
 # Nöroanatomi
 
-[3B atlası aç](https://kaansavukduran.github.io/neuroanatomy/) · [Uygulamayı indir](https://github.com/kaansavukduran/neuroanatomy/releases/tag/v0.3.0) · [Geliştirme planı](docs/superpowers/plans/2026-12-15-neuroanatomy.md)
+[3B atlası aç](https://kaansavukduran.github.io/neuroanatomy/) · [Uygulamayı indir](https://github.com/kaansavukduran/neuroanatomy/releases/tag/v0.4.0) · [Geliştirme planı](docs/superpowers/plans/2026-12-15-neuroanatomy.md)
 
-Kırmızı bir topun görüntüsünün gözden beyne nasıl ulaştığını dinle. Beyni döndür, bir bölgeye dokun ve onunla birlikte çalışan yapıları bul. 0.3.0 sürümünde 12 basamakta 112 Türkçe ders ve ardından 43 klinik vaka var. Bu iki bölüm toplam 465 adım ve 155 açıklamalı soru içerir. Ayrıca 42 yapının kendi kısa örneğini ve 493 yapay ses kaydını bulabilirsin. Çocuklarla birlikte kullanımda yetişkin eşliği önerilir.
+Kırmızı bir topun görüntüsünün gözden beyne nasıl ulaştığını dinle. Beyni döndür, bir bölgeye dokun ve onunla birlikte çalışan yapıları bul. 0.4.0 sürümünde 12 basamakta 112 Türkçe ders ve ardından 43 klinik vaka var. Bu iki bölüm toplam 465 adım ve 155 açıklamalı soru içerir. [Vücut atlası](https://kaansavukduran.github.io/neuroanatomy/#vucut) 32 ek konuda 97 adım ve 32 açıklamalı soru içerir. Ayrıca 42 yapının kendi kısa örneğini ve 493 yapay ses kaydını bulabilirsin. Çocuklarla birlikte kullanımda yetişkin eşliği önerilir.
 
-![Uygulamada sesli keşif ve 3B atlas](docs/atlas.png)
+![Grup seçildikten sonra gözlerle birlikte tüm beyin ve sesli keşif](docs/atlas.png)
 
 ## Nasıl kullanılır?
 
@@ -13,7 +13,7 @@ Kırmızı bir topun görüntüsünün gözden beyne nasıl ulaştığını dinl
 3. **Dersler → İlk derse başla** ile bir konu aç. **Keşif**, **Temel** ve **Tıp** aynı basamağın farklı açıklamalarıdır. Doğru cevap verdiğinde ders tamamlanır. 112 dersin keşif ve soru sesleri pakete dahildir. Klinik vakalarda ve ileri metinlerde cihazın yerel Türkçe sesi gerekir.
 4. **Sinir yolları** bölümünde görme, işitme, ince dokunma, ağrı ve sıcaklık, el hareketi, denge, koku veya tat yolunu seç. Şemadaki bir sayıya dokunarak o durağa atla. Sayılar sırayı, kesikli çizgiler ek yolları gösterir. Şemalar liflerin gerçek üç boyutlu izleri değildir.
 5. **Laboratuvar** bölümünde sinaps, kan-beyin bariyeri, ATP ve kreatin ile nöroplastisite deneylerinde koşulu değiştir. Durdur, yarı hıza geç, zaman çizgisini ileri geri sürükle ve bir yapıya dokun. [Kan-beyin bariyerinde](https://kaansavukduran.github.io/neuroanatomy/#lab/bariyer) glikoz, oksijen ve albümini sırayla seç.
-6. Modelin hemen üstündeki **Kadın**, **Erkek**, **Trans kadın** veya **Trans erkek** seçeneğine dokun. Başlangıçta karşılaştırma açılır. Dersteysen **5 yapıyı incele** düğmesini kullan. Talamusa dokun ve grubu değiştir. Sol ve sağ hacimler modelin altında görünür. **Tüm beyin** seçimi korur, **Genel** ölçüm katmanını kapatır. Seçim yalnız oturumda tutulur. **Gruplar** ile çalışma yöntemini okuyabilirsin.
+6. Modelin hemen üstündeki **Kadın**, **Erkek**, **Trans kadın** veya **Trans erkek** seçeneğine dokun. **Farklar** ile karşılaştırma grubunu ve ölçümü seç. Beş yapıyı ayrı görmek için **İç yapılar** düğmesini kullan. Talamusa dokun ve grubu değiştir. Sol ve sağ hacimler modelin altında görünür. **Tüm beyin** seçimi korur, **Genel** ölçüm katmanını kapatır. Seçim yalnız oturumda tutulur. **Gruplar** ile çalışma yöntemini okuyabilirsin.
 7. **Dersler → MR kesitleri** içinde **Koronal → Yapıları boya** yolunu izle. İki talamusu karşılaştır. **Tıp vakaları** ile gözlemden yola çıkıp sinir yolunu bulmayı dene.
 8. **Sandbox → Etkinlik ekle** ile okuma, spor veya başka bir etkinliği seç. Süreyi, miktarı ve sıklığı değiştir. Telefonda **Sonuçları gör** düğmesine dokun.
 
@@ -33,7 +33,25 @@ Klavyeyle Tab ve Enter kullan. Model odaktayken oklar döndürür. E ayırır, L
 
 İki yarımkürede ayrı hesaplanan 29 alt bölge var. Frontal lob 11, parietal lob 5, temporal lob 9, oksipital lob 4 bölümle gösteriliyor. Bunlar Desikan–Killiany atlasında kıvrımlara göre çizilmiş yaklaşık sınırlardır. Tek bir işlevin veya klinik bir lezyonun kesin sınırını vermezler. WebGL 2 kullanılamıyorsa bütün beyin ve gözler, göz kesiti, görme yolu ve sol yarımküreye ait lobların dış, iç ve ayrılmış görünümleri tıklanabilir sabit çizimlere geçer. Bu modda hareketli sinyal ve yarımküre değişimi kullanılamaz.
 
+## Beyinden vücuda
+
+[Sinir sistemi haritasını aç](https://kaansavukduran.github.io/neuroanatomy/#vucut). **Baş**, **Gövde**, **Kol** ve **Bacak** kamerayı ilgili bölgeye taşır. **Tümü** ile bütün ağı gör. Başka bir yol için etikete, sinire veya açılır listeye dokun. **İletimi izle** ile sinyalin yönünü takip et. Çift yönlü örnekler farklı liflerden giden haberleri sırayla gösterir.
+
+![Önden görülen sinir sistemi](docs/vucut.png)
+
+[Median sinir](https://kaansavukduran.github.io/neuroanatomy/#vucut/median) ile eldeki duyuyu öğren. **Sonraki adım** ile ilerle, **Tıp düzeyi** ile açıklamayı genişlet. Soruyu çöz ve ilgili beyin bölgesine git. **Çalışmaya dön** seni aynı sinire getirir. Ön ve arka görünümü çevirme düğmesiyle değiştir. Arama alanına bir organ veya sinir adı yazabilirsin.
+
+12 çift kafa siniri, omurilik boyunca 31 çift spinal sinir çıkışı, uzuvlardaki başlıca sinirler, otonom dallar ve seçili organlar gösterilir. Bütün bireysel lifler ve ara bağlantılar çizilemez. Şemadaki iletim süresi ve sinir kalınlığı temsilidir. [Geometri ve sınırlar](docs/BODY.md) · [Kaynaklar](docs/bodySources.md)
+
 ## Dört araştırma grubunu karşılaştır
+
+**Kadın**, **Erkek**, **Trans kadın** ve **Trans erkek** sekmeleri araştırmalardaki cis kadın, cis erkek, trans kadın ve trans erkek gruplarını gösterir. Seçimde gözler ve tam beyin birlikte kalır. Görünür ölçek, [Hulshoff Pol ve arkadaşlarının](docs/totalBrainStudy.md) ilk MR ölçümünde bildirdiği ham toplam hacmin, 29 kişinin ağırlıklı ortalamasına oranının küpköküyle değişir. Gözler şematiktir. Bu küçük çalışmada kafa içi hacim hesaba katılınca başlangıçtaki toplam beyin hacminde anlamlı grup farkı saptanmadı.
+
+![Örneklemlerin ham hacim farkları](docs/farklar.png)
+
+**Farklar** altında ikinci grubu seç. Turuncu (+) seçtiğin ilk grubun ortalamasının daha büyük, mavi (−) daha küçük olduğunu gösterir. Saydam kısımda ölçüm gösterilmez veya değerler aynı hassasiyete yuvarlanır. Renkler istatistiksel anlamlılığı göstermez. **Korteks yüzeyi** ile her yarımkürede beş alanın ölçülerini incele. [140 katılımcılı korteks çalışmasının](docs/cortical.md) sayıları ön baskıdan gelir. Kalınlık sayısal olarak gösterilir. [Ek araştırmalar](docs/group-evidence.md)
+
+**İç yapılar** kendi başına açılır. Bu görünümde grup değiştirmek seçilen yapıyı korur.
 
 ![Talamusun sağ ve sol hacimleri](docs/gruplar.png)
 
@@ -70,7 +88,7 @@ Klavyeyle Tab ve Enter kullan. Model odaktayken oklar döndürür. E ayırır, L
 
 19 ünite günlük keşif, yönler ve gelişim, omurilik ve duyu, hareket, kafa sinirleri, iç organlar, bellek ve dil, damarlar ve kesitler, hücre ve sinyal, sinaps ve reseptörler, bariyer ve enerji, öğrenme ve plastisite, göz, görme devreleri ve dört lobun alt bölgelerini kapsar. 112 ders ve 43 vakada 149 farklı okuma bağlantısı vardır. Uygulama, tıp eğitimi için başlangıç ve tekrar aracıdır. Tam bir fakülte müfredatı veya tanı aracı olarak doğrulanmamıştır. Uzman incelemesi ve çocuklarla kullanım testi henüz yapılmadı.
 
-Ortak [FreeSurfer yüzeyi](public/licenses/BRAIN.md) 24 yüzey parçasından 13 öğretim grubu oluşturur. Omurilik ve hipotalamus ayrı ağlar halinde modellenmedi. [Hahn ve ark.](https://pmc.ncbi.nlm.nih.gov/articles/PMC4585501/) 94 katılımcıda grup ölçülerini raporladı. Toplam kafa içi hacim beyin dokusuyla birlikte beyin omurilik sıvısını da içerir. Bu özetler dört bağımsız ortalama yüzey oluşturmaya yetmez. Hiçbir gruptan bir bireyin kimliği, becerisi veya zekâsı çıkarılamaz. [ENIGMA](https://pubmed.ncbi.nlm.nih.gov/34030966/) sonuçları ölçüte ve bölgeye göre değişmektedir.
+Ortak [FreeSurfer yüzeyi](public/licenses/BRAIN.md) 24 yüzey parçasından 13 öğretim grubu oluşturur. Omuriliği vücut atlasında inceleyebilirsin. Hipotalamus beyin atlasında ayrı çizilmedi. [Hahn ve ark.](https://pmc.ncbi.nlm.nih.gov/articles/PMC4585501/) 94 katılımcıda grup ölçülerini raporladı. Toplam kafa içi hacim beyin dokusuyla birlikte beyin omurilik sıvısını da içerir. Bu özetler dört bağımsız ortalama yüzey oluşturmaya yetmez. Hiçbir gruptan bir bireyin kimliği, becerisi veya zekâsı çıkarılamaz. [ENIGMA](https://pubmed.ncbi.nlm.nih.gov/34030966/) sonuçları ölçüte ve bölgeye göre değişmektedir.
 
 ## Dağıtım ve geliştirme
 

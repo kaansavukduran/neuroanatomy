@@ -1,7 +1,7 @@
 """Regression tests for eye visibility, group switches and legible lobe labels.
 Run npm run preview -- --port 4202 first. Requires Playwright and Chromium.
 """
-from playwright.sync_api import sync_playwright
+from playwright.sync_api import expect, sync_playwright
 import os
 url=os.environ.get('BASE','http://127.0.0.1:4202/')
 with sync_playwright() as p:
@@ -15,6 +15,12 @@ with sync_playwright() as p:
   page.wait_for_selector('.tag[data-region="eye"]')
   assert bool(page.locator('.still').count())==flat
   def hit(action):page.locator('[data-action="'+action+'"]:visible').first.tap()
+  def whole_brain(k):
+   expect(page.locator('#group-'+k)).to_be_checked()
+   expect(page.locator('#summary')).to_be_visible()
+   expect(page.locator('.tag[data-region="eye"]')).to_be_visible()
+   expect(page.locator('.tag[data-region="frontal"]')).to_be_visible()
+   expect(page.locator('.measurements')).to_have_count(0)
   hit('split')
   assert page.locator('.tag[data-region="eye"]').is_visible(),'Göz ayrılınca kayboldu'
   page.locator('.tag[data-region="eye"]').tap()
@@ -22,10 +28,28 @@ with sync_playwright() as p:
   hit('whole')
   for k in ('cw','cm','tm','tw'):
    page.locator('label[for="group-'+k+'"]').tap()
-   assert page.locator('#group-'+k).is_checked()
-   assert page.locator('#summary').is_visible()
-   assert 'Beynin iç yapıları' in page.inner_text('#panel h1')
-   assert page.locator('.measure-row[data-action]').count()==5
+   whole_brain(k)
+  hit('split')
+  whole_brain('tw')
+  hit('split')
+  hit('diff')
+  diff=page.locator('[data-action="diff"]:visible').first
+  expect(diff).to_have_attribute('aria-pressed','true')
+  ref=page.locator('#ref-group')
+  expect(ref).to_be_visible()
+  other='cm' if ref.input_value()!='cm' else 'cw'
+  ref.select_option(value=other)
+  expect(ref).to_have_value(other)
+  hit('metric:area')
+  expect(page.locator('#group-tw')).to_be_checked()
+  hit('metric:deep')
+  hit('diff')
+  expect(diff).to_have_attribute('aria-pressed','false')
+  expect(ref).to_be_hidden()
+  whole_brain('tw')
+  hit('volumes')
+  assert 'Beynin iç yapıları' in page.inner_text('#panel h1')
+  assert page.locator('.measure-row[data-action]').count()==5
   hit('sample:caudate')
   assert page.inner_text('#panel h1')=='Kaudat çekirdek'
   assert page.locator('.measure-row[data-action]').count()==9
@@ -33,6 +57,7 @@ with sync_playwright() as p:
    page.locator('label[for="group-'+k+'"]').tap()
    assert 'Sol '+v+' mL' in page.inner_text('#part-caption')
   hit('whole')
+  whole_brain('tw')
   hit('split')
   page.locator('.tag[data-region="frontal"]').tap()
   hit('split')
@@ -57,7 +82,7 @@ with sync_playwright() as p:
   assert not page.locator('#summary').is_visible()
   page.locator('#group-all').focus()
   page.keyboard.press('ArrowRight')
-  assert page.locator('#group-cw').is_checked()
+  whole_brain('cw')
   page.keyboard.press('ArrowLeft')
   assert 'Gözden beyne' in page.inner_text('#panel h1')
   # A previous bug applied the subsequent synthetic click to the lobe

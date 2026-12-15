@@ -2,7 +2,7 @@
 Requires Playwright and Chromium. Set CHROMIUM to the local browser executable.
 """
 import os
-from playwright.sync_api import sync_playwright
+from playwright.sync_api import expect, sync_playwright
 url=os.getenv('BASE','http://127.0.0.1:4202/')
 with sync_playwright() as p:
  for flat in ([True] if os.getenv('ONLY_FALLBACK') else [False,True]):
@@ -63,11 +63,40 @@ with sync_playwright() as p:
    if flat:page.locator('.lab-mobile select').select_option(index=1)
    else:page.locator('.lab-list button').nth(1).click()
    page.locator('.lab-choice button').nth(1).click();page.locator('.lab-next').click();page.locator('.lab-lesson').click()
-   hit('home');hit('profiles');hit('profile:tw');assert page.locator('.measurements').count()
+   hit('home')
+   for k in ('cw','cm','tm','tw'):
+    hit('profiles');hit('profile:'+k)
+    expect(page.locator('#group-'+k)).to_be_checked()
+    expect(page.locator('.tag[data-region="eye"]')).to_be_visible()
+    expect(page.locator('.tag[data-region="frontal"]')).to_be_visible()
+    expect(page.locator('.measurements')).to_have_count(0)
+   snap('whole-tw')
+   hit('diff')
+   expect(page.locator('#ref-group')).to_be_visible()
+   snap('differences')
+   hit('diff')
+   hit('volumes')
+   expect(page.locator('.measurements')).to_be_visible()
+   snap('volumes')
    hit('whole');area('frontal');assert page.locator('.study').count()
    hit('home');hit('search');page.fill('#query','retina');tap(page.locator('#results .row').first);assert page.url.endswith('#atlas/retina')
    hit('home');hit('tags');assert page.locator('.tag').count()==0
    hit('tags')
+   hit('body')
+   nerves=page.locator('#nerve-select')
+   expect(nerves).to_be_visible()
+   nerves.select_option(value='median')
+   page.wait_for_function("location.hash === '#vucut/median'")
+   expect(nerves).to_have_value('median')
+   expect(page.locator('#body3d')).to_be_visible()
+   assert page.evaluate('document.documentElement.scrollWidth <= window.innerWidth')
+   snap('median')
+   page.reload()
+   expect(nerves).to_have_value('median')
+   expect(page.locator('#body3d')).to_be_visible()
+   hit('home')
+   expect(page.locator('#body3d')).to_be_hidden()
+   expect(page.locator('.tag[data-region="eye"]')).to_be_visible()
    if not flat:
     hit('camera');hit('view:front');hit('reset')
     for w,h in [(320,640),(390,844),(768,1024),(970,800),(1100,710),(1280,720),(1440,900)]:
