@@ -1,0 +1,5 @@
+{
+  "name": "neuroanatomy-packaging",
+  "private": true,
+  "devDependencies": { "resedit": "3.1.1" }
+}

@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=Application
+Name=Neuroanatomy
+Exec=neuroanatomy
+Icon=neuroanatomy
+Categories=Education;Science;MedicalSoftware;
+Terminal=false
