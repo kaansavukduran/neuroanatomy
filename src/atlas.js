@@ -27,23 +27,15 @@ export const regions={
 }
 export const surface=Object.keys(regions).slice(0,6)
 export const inside=Object.keys(regions).slice(6)
-export const tour=[
- {title:'Topu nasıl görürüz?',text:'Kırmızı topa bak. Toptan yansıyan ışık gözüne girer. Peki, beynin topu nasıl görür?',icon:'Sun'},
- {title:'Göz ışığı yakalar',text:'Gözünün arkasında ince bir tabaka var. Adı retina. Buradaki hücreler ışığı küçük sinyallere çevirir.',icon:'Eye'},
- {title:'Haber yola çıkar',text:'Göz siniri bu sinyalleri taşır. Yolun bir kısmı karşı tarafa geçer. Talamus haberi beyninin arkasına yollar.',region:'thalamus',icon:'Route'},
- {title:'Beynin arkası',text:'Mor renkle gösterilen oksipital lob, gözünden gelen bilgiyi işler. Başının arkasını elinle bulabilir misin?',region:'occipital',icon:'ScanEye'},
- {title:'Bu bir top!',text:'Kulağının üstündeki temporal lob, gördüğün şeyin bir top olduğunu anlamana yardım eder.',region:'temporal',icon:'Shapes'},
- {title:'Top nerede?',text:'Başının üstündeki parietal lob topun yerini bulmana yardım eder. Şimdi, görme bilgisini alan mor bölgeyi bul.',region:'parietal',icon:'LocateFixed'}
-]
 function path(title,icon,rows){
  return {title,icon,steps:rows.map(([label,text,region])=>({label,text,region}))}
 }
 export const routes=[
  path('Görme','Eye',[
-  ['Retina','Çubuklar ve koniler ışığı elektriksel değişime dönüştürür. Ara hücreler ganglion hücrelerine bilgi iletir.'],
-  ['Görme siniri','Ganglion hücrelerinin lifleri gözü terk eder. Kiazmada her retinanın burun tarafındaki lifler karşı tarafa geçer.'],
-  ['Talamus','Optik traktus lateral genikulat çekirdeğe ulaşır. Buradan çıkan lifler optik radyasyonu oluşturur.','thalamus'],
-  ['Görme korteksi','Oksipital lobun iç yüzündeki V1, karşı görme alanının haritasını taşır.','occipital'],
+  ['Retina','Çubuklar ve koniler ışığı elektriksel değişime dönüştürür. Ara hücreler ganglion hücrelerine bilgi iletir.','retina'],
+  ['Görme siniri','Ganglion hücrelerinin lifleri gözü terk eder. Kiazmada her retinanın burun tarafındaki lifler karşı tarafa geçer.','optic'],
+  ['Talamus','Optik traktus lateral genikulat çekirdeğe ulaşır. Buradan çıkan lifler optik radyasyonu oluşturur.','lgn'],
+  ['Görme korteksi','Oksipital lobun iç yüzündeki V1, karşı görme alanının haritasını taşır.','pericalcarine'],
   ['Nesneyi tanıma','Alt temporal alanlara giden ağ nesnenin ne olduğunu ayırt etmeye katılır. Paralel bir yol parietal loba yönelir.','temporal']]),
  path('İşitme','Ear',[
   ['Kulak','Kulak zarı ve kemikçikler titreşimi kokleaya iletir. İç tüylü hücreler sinir uçlarına iletici salar.'],

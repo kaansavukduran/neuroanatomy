@@ -1,6 +1,8 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { regions, routes, tour, grade, restore } from '../src/atlas.js'
+import { regions, routes, grade, restore } from '../src/atlas.js'
+import {areas} from '../src/library.js'
+import {journey as tour} from '../src/discovery.js'
 test('bozuk veya eskimiş kayıt öğrenmeyi engellemez',()=>{
  assert.deepEqual(restore('{'),[])
  assert.deepEqual(restore('["a","a",4]'),['a'])
@@ -16,6 +18,6 @@ test('bölge ilişkileri ve yol işaretleri gerçek anahtara gider',()=>{
    assert.ok(r.links.length && r.links.every(v=>regions[v]),id)
  }
  for(const item of [...routes.flatMap(r=>r.steps),...tour]){
-   if(item.region) assert.ok(regions[item.region],item.region)
+   if(item.region) assert.ok(areas[item.region],item.region)
  }
 })

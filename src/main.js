@@ -1,9 +1,10 @@
 import '@fontsource-variable/inter/wght.css'
 import './style.css'
 import {ico} from './icons.js'
-import {regions,surface,inside,routes,tour,restore,grade} from './atlas.js'
-import {library,units,anchorFor,teachingNote,search} from './library.js'
-import {start,view,draw,zoom,fit,highlight,setView} from './brain.js'
+import {surface,inside,routes,restore,grade} from './atlas.js'
+import {ocular,cutKeys,pathKeys,journey as tour,challenges} from './discovery.js'
+import {areas as regions,parcels,cortex,library,units,anchorFor,teachingNote,search} from './library.js'
+import {start,view,draw,zoom,fit,highlight,setView,separate,flipSide,trace} from './brain.js'
 import {profiles,profileStudy as study} from './profiles.js'
 import {mountLab} from './lab.js'
 import {routeArt} from './routeArt.js'
@@ -16,10 +17,10 @@ atlas.after(labStage)
 const titles=['3B Atlas','Dersler','Sinir yolları','Laboratuvar']
 const menuIcons=['Box','BookOpen','Route','FlaskConical']
 const levelNames=['Keşif','Temel','Tıp'],levelKeys=['simple','explain','clinical']
-const views={left:'Sol yan',right:'Sağ yan',top:'Üstten',front:'Önden',back:'Arkadan',free:'Serbest'}
+const views={oblique:'Genel',cut:'Göz kesiti',path:'Alttan',lobe:'Odak',left:'Sol yan',right:'Sağ yan',top:'Üstten',front:'Önden',back:'Arkadan',free:'Serbest'}
 const labels={all:'Tüm beyin',outer:'Dış bölgeler',inner:'İç yapılar',insula:'İnsula ve orta hat'}
 const url='https://github.com/kaansavukduran/neuroanatomy'
-let messageTimeout
+let messageTimeout,challenge=false,readAlong=false
 function tell(text){
  $('notice').textContent=text
  clearTimeout(messageTimeout)
@@ -90,48 +91,106 @@ function header(){
 }
 function toolbar(){
  const expanded=document.body.classList.contains('expanded')
- $('atlasbar').innerHTML=btn(ico('Brain',21)+'<span>'+(profile?profile.name:'İnsan beyni')+'</span>'+ico('ChevronDown',16),'profiles','selectBtn','title="Ortak atlas ve dört araştırma grubu"')+
+ const custom=view.lobe||view.ocular
+ const camera=views[view.name]||'Bakış'
+ $('atlasbar').innerHTML=(custom?btn(ico('ChevronLeft',18)+'<span>Tüm beyin</span>','whole','selectBtn'):btn(ico('Brain',21)+'<span>'+(profile?profile.name:'İnsan beyni')+'</span>'+ico('ChevronDown',16),'profiles','selectBtn','title="Ortak atlas ve dört araştırma grubu"'))+
  '<div>'+btn(ico('Layers')+'<span>Katmanlar</span>'+ico('ChevronDown',15),'layers','selectBtn','aria-label="Katmanlar"')+btn(ico('Tags')+'<span>Etiketler</span>','tags','selectBtn','aria-label="Etiketler" '+pressed(view.tags))+iconButton(expanded?'Daralt':'Genişlet',expanded?'Minimize':'Maximize','expand')+'</div>'
- $('tools').innerHTML=view.flat?btn(ico('Layers')+' Katman seç','layers')+btn('3B tekrar dene','reload'):('<div class="dock">'+
- btn(ico('Box')+views[view.name]+ico('ChevronDown',15),'camera','dockbtn')+'<i></i>'+
- iconButton('Uzaklaştır','Minus','minus')+iconButton('Yakınlaştır','Plus','plus')+iconButton('Görünümü sıfırla','RotateCcw','reset')+'<i></i>'+
- btn(ico('Layers2')+(view.split?'Birleştir':'Ayır'),'split','dockbtn',pressed(view.split))+'</div>')
- $('hint').innerHTML=view.flat?'Sabit görünüm · Bir bölge seç':view.split?'Şematik ayrım · Gerçek dokuda bölgeler birleşiktir':view.solo?'Tek bölge · Tümünü görmek için görünümü sıfırla':view.layer!=='all'?labels[view.layer]+' · '+btn('Tüm beyni göster','layer:all','link'):ico('Orbit',16)+' Döndürmek için sürükle <em></em> '+ico('Pointer',15)+' İncelemek için bir bölge seç'
+ const split=btn(ico('Layers2')+(view.split?'Birleştir':'Ayır'),'split','dockbtn',pressed(view.split))
+ const tools=view.flat?(view.lobe?btn('Dış yüz','view:left','dockbtn')+btn('İç yüz','view:right','dockbtn')+split:btn('3B tekrar dene','reload','dockbtn')):
+ btn(ico('Box')+camera+ico('ChevronDown',15),'camera','dockbtn')+'<i></i>'+
+ iconButton('Uzaklaştır','Minus','minus')+iconButton('Yakınlaştır','Plus','plus')+iconButton('Görünümü sıfırla','RotateCcw','reset')+
+ (view.ocular?'':'<i></i>'+split)
+ $('tools').innerHTML='<div class="dock">'+tools+'</div>'
+ $('hint').innerHTML=view.flat?(view.lobe?'Sabit görünüm · Sol yarımküre':'Sabit görünüm · Bir bölge seç'):view.split?'Şematik ayrım · Gerçekte bölgeler bitişiktir':view.solo?'Tek bölge · Tümünü görmek için görünümü sıfırla':view.layer!=='all'?labels[view.layer]+' · '+btn('Tüm beyni göster','layer:all','link'):view.lobe?btn(ico('RefreshCw',15)+(view.side==='L'?'Sol':'Sağ')+' yarımküre · Değiştir','side','link'):view.ocular==='path'?'<span class="key leftKey">Sol yarımküreye</span><span class="key rightKey">Sağ yarımküreye</span>':view.ocular==='cut'?'Sol göz · Şematik kesit':ico('Orbit',16)+' Sürükle ve döndür <em></em> '+ico('Pointer',15)+' Bir bölgeye dokun'
+}
+function areaLink(id,body,cls='row',attr=''){
+ return '<a href="#atlas/'+id+'" data-action="area:'+id+'" class="'+cls+'" '+attr+'>'+body+'</a>'
 }
 function regionRow(id){
  const r=regions[id]
- return btn('<span class="swatch" style="--part:'+r.color+'"></span><span>'+r.name+'</span>'+ico('ChevronRight',16),'area:'+id,'row regionrow',view.selection===id?'aria-current="true"':'')
+ const number=cortex[id]?parcels.lobes[r.parent].indexOf(id)+1:0
+ const swatch='<span class="swatch" style="--part:'+r.color+'"></span>'
+ const amount=parcels.lobes[id]?.length
+ const name=r.short||r.name
+ return areaLink(id,(number?'<span class="partNo" style="--part:'+r.color+'">'+number+'</span>':swatch)+'<span>'+name+'</span>'+(amount?'<small>'+amount+' bölüm</small>':'')+ico('ChevronRight',16),'row regionrow',(number?'aria-label="'+number+' '+name+' · '+r.name+'" ':'')+(view.selection===id?'aria-current="true"':''))
 }
 function list(){
  const active=section==='outer'
- return '<section class="regionList"><div class="between"><h2>Beyin bölgeleri</h2>'+btn((active?'Dış bölgeler':'İç yapılar')+ico('ChevronDown',16),'group','link')+'</div>'+
- (active?surface:inside).map(regionRow).join('')+'</section>'
+ return '<section class="regionList"><div class="between"><h2>Keşfet</h2>'+btn((active?'Dış bölgeler':'İç yapılar')+ico('ChevronDown',16),'group','link')+'</div>'+
+ (active?['eye',...surface]:inside).map(regionRow).join('')+
+ (active?row('Lobu bul','challenge','Target','Dört kısa soru'):'')+'</section>'
 }
 function showTour(){
- const t=tour[step],last=step===tour.length-1
- const feedback=attempt==='win'?'Buldun! Görme bilgisi oksipital loba ulaşır.':'Tekrar dene. Beynin en arkasındaki mor bölgeye bak.'
- return '<div class="lesson tour">'+heading('Compass','Keşif turu',count(step+1,tour.length)+btn(ico('Volume2')+'Dinle','speak','btn listen compact','title="Yapay sesle dinle"'))+
+ const t=tour[step],last=step===tour.length-1,quiz=step===tour.length-2
+ const feedback=attempt?'Bir daha deneyelim. '+challenges[0].hint:''
+ const narration=listen(feedback||t.title+'. '+t.text,attempt?'help0':'journey'+step)
+ const summary=step>0&&!quiz&&!last?areaLink(t.region,ico('ScanEye',16)+regions[t.region].name+ico('ChevronRight',15),'topic'):''
+ return '<div class="lesson tour">'+heading('Compass','Sesli keşif',count(step+1,tour.length))+
  '<div class="segments" aria-hidden="true">'+tour.map((v,i)=>'<i class="'+(i<=step?'passed':'')+'"></i>').join('')+'</div>'+
  '<h1>'+t.title+'</h1>'+
- (step<2?'<img class="vision" src="./sight.svg" width="720" height="288" alt="Kırmızı bir toptan yansıyan ışık göze geliyor.">':'')+
+ (step===0?'<img class="vision" src="./sight.svg" width="720" height="288" alt="Kırmızı bir toptan yansıyan ışık göze geliyor.">':'')+
  '<p class="lead">'+t.text+'</p>'+
- (attempt?'<p class="feedback '+(attempt==='win'?'ok':'')+'" role="status">'+feedback+'</p>':'')+
- '<div class="controls">'+(step?iconButton('Önceki adım','ChevronLeft','prev'):'')+listen(attempt?feedback:t.title+' '+t.text,attempt||'tour'+step)+
- (last?btn(attempt==='win'?'Derslere geç':'İpucu',attempt==='win'?'mode:1':'clue','primary'):btn('Sonraki adım'+ico('ArrowRight',18),'next','primary'))+'</div></div>'+list()
+ (feedback?'<p class="feedback" role="status">'+feedback+'</p>':'')+
+ '<div class="controls">'+(step?iconButton('Önceki adım','ChevronLeft','prev'):'')+narration+
+ (last?btn('Lobu bul'+ico('Target'),'challenge','primary'):quiz?btn(ico('Lightbulb')+'İpucu','clue','primary'):btn('Sonraki adım'+ico('ArrowRight',18),'next','primary'))+'</div>'+summary+
+ (last?row('Gözün derinliklerine in','lesson:e-mercek','BookOpen')+row('Baştan dinle','again','RotateCcw'):'')+'</div>'+
+ (quiz?'<div class="regionList">'+surface.slice(0,4).map(regionRow).join('')+back('Turu bitir','home')+'</div>':list())
+}
+function practice(){
+ const t=challenges[step]
+ const success=attempt==='win',end=step===challenges.length-1
+ const retry=attempt==='retry'
+ const msg=success?(end?'Dört lobu da buldun! Şimdi istediğin bir lobu açıp parçalarına bakabilirsin.':'Buldun! Şimdi bir sonraki soruya geçebilirsin.'):retry?'Bir daha deneyelim. '+t.hint:''
+ return '<div class="lesson">'+back('Atlasa dön','home')+heading('Target','Lobu bul',count(step+1,challenges.length))+meter(step+Number(success),challenges.length)+
+ '<h1>'+t.title+'</h1><p class="lead">'+t.text+'</p>'+(msg?'<p role="status" class="feedback '+(success?'ok':'')+'">'+msg+'</p>':'')+
+ '<div class="controls">'+listen(msg||t.text,success?(end?'finished':'found'):(retry?'help':'find')+step)+
+ (success?btn((end?'Atlasa dön':'Sonraki soru')+ico('ArrowRight'),end?'home':'next','primary'):btn(ico('Lightbulb')+'İpucu','clue','btn'))+'</div>'+
+ (success?areaLink(t.region,ico('Brain')+regions[t.region].name+' bölümlerini gör'+ico('ChevronRight'),'topic'):surface.slice(0,4).map(regionRow).join(''))+'</div>'
+}
+function crumbs(id){
+ const parent=cortex[id]?.parent||(ocular[id]&&id!=='eye'?'eye':null)
+ const path=['',...(parent?[parent]:[]),id]
+ return '<nav class="crumbs" aria-label="Atlastaki konum"><ol>'+path.map(k=>'<li>'+areaLink(k,k?regions[k].name:'Atlas','',id===k?'aria-current="page"':'')+'</li>').join('')+'</ol></nav>'
 }
 function studyCard(id){
- if(!profile)return ''
+ if(!profile||ocular[id])return ''
  return '<div class="study"><h3>'+profile.name+' grubu</h3><p>'+(profile.regional[id]||'Bu yapı için uygulamada bölgesel ölçüm bulunmuyor.')+'</p><p>'+profile.summary+'</p>'+btn('Ölçümleri yorumla','profiles','link')+'</div>'
 }
+function fieldControls(){
+ return '<section class="field"><h2>Top nerede?</h2><div class="choice">'+btn('Solda','field:-1','',pressed(false))+btn('Sağda','field:1','',pressed(false))+'</div><p id="fieldResult" role="status">Karşıya bakarken topu gördüğün tarafı seç. İki gözden gelen yolları izle.</p></section>'
+}
 function detail(id){
- const d=regions[id]
+ const d=regions[id],children=parcels.lobes[id]
  const matches=library.filter(l=>l.region===id)
- return '<div class="lesson">'+back(returnPage?'Çalışmaya dön':'Keşif turuna dön')+'<h1><span class="swatch" style="--part:'+d.color+'"></span>'+d.name+'</h1><p class="latin">'+d.latin+'</p>'+
- choice(['Görevi','Bağlantılar','Alıştırma'],['simple','links','practice'].indexOf(tab),'detail')+
- (tab==='simple'?'<p class="lead">'+d.simple+'</p><div class="controls">'+listen(d.simple,id)+(view.flat?'':btn(ico('Focus')+(view.solo?'Tümünü göster':'Tek başına'),'solo','btn',pressed(view.solo)))+'</div><h2>Nasıl çalışır?</h2><p>'+d.detail+'</p><details><summary>Etkilenirse ne olur?</summary><p>'+d.impact+'</p></details>':
- tab==='links'?'<p>'+d.detail+'</p><h2>Birlikte çalıştığı bölgeler</h2><p class="muted">Bazı yollar başka yapılardan geçer.</p>'+d.links.map(regionRow).join('')+btn(ico('Route')+'Sinir yollarını izle','mode:2','btn'):
- '<h2>Birlikte deneyelim</h2><p>'+d.practice+'</p><h3>Ne kadar gelişebilir?</h3><p>Pratik, çalıştığın beceriyi geliştirebilir. Tek bir bölge için kişisel bir büyüme yüzdesi ya da sabit bir üst sınır hesaplanamaz.</p>'+row('Öğrenmenin sınırları','lesson:m-transfer','BookOpen'))+
- studyCard(id)+(matches.length?'<h2>İlgili dersler</h2>'+matches.map(lessonRow).join(''):'')+referenceLinks()+'</div>'
+ const intro='<div class="lesson detail">'+(returnPage?back('Çalışmaya dön'):step>0?back('Sesli keşfe dön','toTour'):'')+crumbs(id)+'<h1><span class="swatch" style="--part:'+d.color+'"></span>'+d.name+'</h1><p class="latin">'+d.latin+'</p>'
+ const voice=()=>listen(d.simple,cortex[id]?'c-'+id+'-0':id)
+ const solo=()=>view.flat?'':btn(ico('Focus')+(view.solo?'Tümünü göster':'Tek başına'),'solo','btn',pressed(view.solo))
+ const para='<p class="lead">'+d.simple+'</p>'
+ const lessonLinks=matches.length?'<h2>İlgili dersler</h2>'+matches.map(lessonRow).join(''):''
+ if(ocular[id]){
+   const cut=view.ocular==='cut'
+   const keys=cut?cutKeys:pathKeys
+   return intro+para+'<div class="controls">'+voice()+btn(ico(cut?'Route':'Eye')+(cut?'Yolu izle':'Göz kesiti'),cut?'area:optic':'area:eye','primary')+'</div>'+
+   (id==='eye'?'<p class="muted">Retina ve görme siniri merkezi sinir sisteminin parçalarıdır.</p>':'')+(cut?'':fieldControls())+'<details><summary>Nasıl çalışır?</summary><p>'+d.detail+'</p></details><h2>'+(cut?'Gözün parçaları':'Görme yolu')+'</h2>'+
+   keys.map(regionRow).join('')+(cut?'':regionRow('pericalcarine'))+
+   '<details><summary>Bağlantılar</summary>'+d.links.map(regionRow).join('')+'</details>'+
+   lessonLinks+row('Gözden beyne sesli tur','home','Compass')+'<details><summary>Model ve kaynaklar</summary><p>Göz, görme yolları ve liflerin konumu şematiktir. Çizgi sayısı lif sayısını göstermez.</p>'+webLink('https://www.nei.nih.gov/eye-health-information/healthy-vision/how-eyes-work','National Eye Institute · Göz')+webLink('https://openbooks.lib.msu.edu/neuroscience/chapter/vision-central-processing/','Michigan State · Görme yolları')+'</details></div>'
+ }
+ if(cortex[id]){
+   const peers=parcels.lobes[d.parent],ix=peers.indexOf(id)
+   return intro+para+'<div class="controls">'+voice()+solo()+'</div>'+
+    '<h2>Sen de dene</h2><p>'+d.tryIt+'</p>'+btn('Üç adımda öğren'+ico('ArrowRight'),'lesson:c-'+id,'primary wide')+
+    '<details><summary>Nasıl çalışır?</summary><p>'+d.explain+'</p></details><details><summary>Birlikte çalıştığı bölgeler</summary><p>Bu bölgeler aynı ağlara katılır. Arada başka duraklar olabilir.</p>'+d.links.map(regionRow).join('')+'</details><details><summary>Tıp düzeyi</summary><p>'+d.clinical+'</p></details>'+
+    '<details><summary>Kaynaklar</summary>'+d.sources.map((s,i)=>webLink(s,(i+1)+'. '+new URL(s).hostname)).join('')+'</details>'+
+    '<h2>Sıradaki bölge</h2>'+regionRow(peers[(ix+1)%peers.length])+back(regions[d.parent].name+' bölümleri','area:'+d.parent)+'</div>'
+ }
+ return intro+choice([children?'Bölümler':'Görevi','Bağlantılar','Alıştırma'],['simple','links','practice'].indexOf(tab),'detail')+
+ (tab==='simple'?para+'<div class="controls">'+voice()+(children?btn(ico('Layers2')+(view.split?'Birleştir':'Ayır'),'split','btn',pressed(view.split)):solo())+'</div>'+
+ (children?'<h2>'+children.length+' alt bölge</h2>'+children.map(regionRow).join('')+'<p class="muted">Renkli sınırlar kıvrımları izler. Bir işlev birden fazla bölgeye yayılabilir.</p>':'')+
+ '<h2>Nasıl çalışır?</h2><p>'+d.detail+'</p><details><summary>Etkilenirse ne olur?</summary><p>'+d.impact+'</p></details>':
+ tab==='links'?'<p>'+d.detail+'</p><h2>Birlikte çalıştığı bölgeler</h2><p class="muted">Bazı yollar başka yapılardan geçer.</p>'+d.links.map(regionRow).join('')+(id==='occipital'||id==='thalamus'?regionRow('lgn'):'')+btn(ico('Route')+'Sinir yollarını izle','mode:2','btn'):
+ '<h2>Birlikte deneyelim</h2><p>'+d.practice+'</p>'+(children?row('Lobu bul','challenge','Target'):'')+'<h3>Ne kadar gelişebilir?</h3><p>Pratik, çalıştığın beceriyi geliştirebilir. Tek bir bölge için kişisel bir büyüme yüzdesi ya da sabit bir üst sınır hesaplanamaz.</p>'+row('Öğrenmenin sınırları','lesson:m-transfer','BookOpen'))+
+ studyCard(id)+lessonLinks+referenceLinks()+'</div>'
 }
 const referenceLinks=()=>'<details><summary>Kaynaklar</summary>'+webLink('https://openstax.org/books/anatomy-and-physiology-2e/pages/13-2-the-central-nervous-system','OpenStax · Merkezi sinir sistemi')+webLink('https://openbooks.lib.msu.edu/neuroscience/','Michigan State · Nörobilim')+'</details>'
 function lessonRow(l){
@@ -139,12 +198,14 @@ function lessonRow(l){
 }
 function libraryPage(){
  const last=library.find(l=>l.id===read('last'))
+ const next=last&&done.includes(last.id)?library.slice(library.indexOf(last)+1).find(l=>!done.includes(l.id))||library.find(l=>!done.includes(l.id)):last
  return '<div class="lesson">'+heading('BookOpen','Dersler',count(done.length,library.length))+meter(done.length,library.length)+
  '<h1>Öğrenme yolu</h1><p>Her derste üç adım ve bir soru var. Anlatım düzeyini istediğin an değiştirebilirsin.</p>'+
- choice(levelNames,level,'level')+btn((last?'Kaldığın yerden':'İlk derse başla')+ico('ArrowRight'),'lesson:'+(last||library[0]).id,'primary wide')+
+ choice(levelNames,level,'level')+btn((last?(next?'Kaldığın yerden':'Baştan incele'):'İlk derse başla')+ico('ArrowRight'),'resume:'+(next||library[0]).id,'primary wide')+
  units.map((u,i)=>{
    const ls=library.filter(l=>l.unit===u)
-   return '<details class="unit" '+(i===chapter?'open':'')+'><summary>'+u+count(ls.filter(l=>done.includes(l.id)).length,ls.length)+'</summary>'+ls.map(lessonRow).join('')+'</details>'
+   const stage={0:'Günlük yaşam ve anatomi',8:'Hücre ve enerji',12:'Göz ve görme',15:'Lobların içinde'}[i]
+   return (stage?'<h2>'+stage+'</h2>':'')+'<details class="unit" '+(i===chapter?'open':'')+'><summary>'+u+count(ls.filter(l=>done.includes(l.id)).length,ls.length)+'</summary>'+ls.map(lessonRow).join('')+'</details>'
  }).join('')+'</div>'
 }
 function lessonPage(){
@@ -177,50 +238,91 @@ function render(keep=false){
  const y=keep?panel.scrollTop:0
  labStage.hidden=mode!==3;atlas.hidden=mode===3
  panel.onclick=null
- if(mode===3){mountLab(panel,labStage,id=>{act('lesson:'+id);mobileFocus()})}
+ if(mode===3){document.title='Laboratuvar · Nöroanatomi';mountLab(panel,labStage,id=>{act('lesson:'+id);mobileFocus()})}
  else{
   labStage.replaceChildren()
-  panel.innerHTML=mode===0?(selected?detail(selected):showTour()):mode===1?(lesson?lessonPage():libraryPage()):pathways()
+  panel.innerHTML=mode===0?(selected?detail(selected):challenge?practice():showTour()):mode===1?(lesson?lessonPage():libraryPage()):pathways()
+  document.title=(selected?regions[selected].name:lesson?lesson.title:titles[mode])+' · Nöroanatomi'
   toolbar();draw()
  }
  panel.scrollTop=y
 }
 function focusStep(){
- const k=mode===0?selected||tour[step]?.region:mode===1&&lesson?anchorFor(lesson.region):mode===2?routes[routeIndex]?.steps[step]?.region:null
- highlight(k,true)
+ const k=mode===0?selected||(challenge?(attempt==='win'?challenges[step].region:null):step===tour.length-2?null:tour[step]?.region):mode===1&&lesson?anchorFor(lesson.region):mode===2?routes[routeIndex]?.steps[step]?.region:null
+ view.guide=mode===0&&!selected||mode===1&&!!lesson||mode===2&&routeIndex>=0
+ highlight(k,true,!!selected)
  section=inside.includes(k)?'inner':'outer'
 }
+function clearLocation(){
+ if(location.hash.startsWith('#atlas/'))history.replaceState({},'',location.pathname+location.search)
+}
 function navigate(next){
- mode=next;step=0;answer=null;attempt='';selected=lesson=returnPage=null;routeIndex=-1
+ clearLocation()
+ mode=next;step=0;readAlong=false;answer=null;attempt='';selected=lesson=returnPage=null;routeIndex=-1;challenge=false
+ chapter=Math.max(0,units.indexOf(library.find(l=>l.id===read('last'))?.unit))
  document.body.classList.remove('expanded')
- if(mode===0)fit()
+ if(mode===0){view.side='L';fit()}
  focusStep();render()
 }
 function mobileFocus(){
  if(!matchMedia('(max-width:960px)').matches||dlg.open)return
  const y=panel.getBoundingClientRect().top+scrollY
  if(mode===3){scrollTo(0,0);return}
- scrollTo({top:Math.max(0,y-Math.min(innerHeight*.42,340)),behavior:'instant'})
+ const visibleHeight=(mode===0||mode===1&&lesson||routeIndex>=0)?Math.min(atlas.offsetHeight,Math.max(295,innerHeight-320)):Math.min(innerHeight*.34,240)
+ scrollTo({top:Math.max(0,y-visibleHeight),behavior:'instant'})
 }
-function pick(k){
- if(!regions[k])return
+function quizAttempt(k){
+ const target=challenge?challenges[step].region:'occipital'
+ const success=k===target
+ if(success&&!challenge){step++;attempt='';focusStep()}
+ else{
+   attempt=success?'win':'retry'
+   if(!success&&view.mono)view.mono=false
+   highlight(success?target:null,true)
+ }
+ render();mobileFocus();speak()
+}
+function pick(k,fromHistory=false){
+ if(!Object.hasOwn(regions,k))return
  document.body.classList.remove('expanded')
- if(mode===0&&!selected&&step===5&&attempt!=='win'){
-   attempt=k==='occipital'?'win':'retry'
-   highlight(k,true);render();speak()
-   return
+ if(!fromHistory&&mode===0&&!selected&&attempt!=='win'&&(challenge||step===tour.length-2)){
+   quizAttempt(k);return
  }
  if(mode!==0){returnPage={mode,lesson,step,routeIndex,answer};step=0}
- selected=k;tab='simple';mode=0
- highlight(k)
- render();mobileFocus()
+ challenge=false;attempt=''
+ if(!fromHistory&&k!==selected){
+  history.replaceState({...history.state,focus:k,step},'')
+  history.pushState({id:k,step},'','#atlas/'+k)
+ }
+ selected=k;tab='simple';mode=0;view.guide=false
+ highlight(k,false,true)
+ render()
+ if(!fromHistory)mobileFocus()
 }
-function showLesson(id){
+function restoreLocation(state){
+ const key=location.hash.slice(7)
+ const was=selected
+ if(location.hash.startsWith('#atlas/')&&Object.hasOwn(regions,key))pick(key,true)
+ else if(was&&returnPage)act('back')
+ else if(was){
+  selected=null;step=Math.min(tour.length-1,Math.max(0,Number(state?.step)||0));attempt=''
+  focusStep();render()
+ }
+ if(was){
+   const link=panel.querySelector('[data-action="area:'+was+'"]')
+   ;(link||panel).focus({preventScroll:true})
+   if(link)link.scrollIntoView({block:'nearest'})
+ }
+}
+window.addEventListener('popstate',e=>restoreLocation(e.state))
+function showLesson(id,resume=false){
  lesson=library.find(l=>l.id===id)
  if(!lesson)return
- mode=1;selected=returnPage=answer=null;step=0
+ clearLocation()
+ mode=1;challenge=false;selected=returnPage=answer=null
+ step=resume&&read('last')===id&&[1,2,3].includes(+read('position'))?+read('position'):0
  chapter=units.indexOf(lesson.unit)
- save('last',id)
+ save('last',id);save('position',step)
  document.body.classList.remove('expanded')
  focusStep();render()
 }
@@ -246,15 +348,15 @@ function chooseProfile(){
  webLink(study.source,study.title)+webLink(study.reviewSource,'ENIGMA · 803 katılımcı')+'<p class="muted">Seçim yalnızca bu oturumda geçerlidir.</p>')
 }
 function layerMenu(){
- modal('Katmanlar',Object.entries(labels).filter(([k])=>!view.flat||['all','inner'].includes(k)).map(([key,text])=>row(text,'layer:'+key,'Layers','',key===view.layer)).join('')+
- (view.flat?'':row('Tek doku rengi','mono','Palette','Bölgelerin renk kodunu kapat',view.mono)+(view.selection?row('Yalnız '+regions[view.selection].name,'solo','Focus','',view.solo):''))+
+ modal('Katmanlar',row('Göz kesiti','area:eye','Eye','',view.ocular==='cut')+row('Görme yolu','area:optic','Route','',view.ocular==='path')+Object.entries(labels).filter(([k])=>!view.flat||['all','inner'].includes(k)).map(([key,text])=>row(text,'layer:'+key,'Layers','',!view.ocular&&!view.lobe&&key===view.layer)).join('')+
+ (view.flat?'':row('Tek doku rengi','mono','Palette','Bölgelerin renk kodunu kapat',view.mono)+(view.selection&&!view.ocular?row('Yalnız '+regions[view.selection].name,'solo','Focus','',view.solo):''))+
  '<p class="muted">Sınırlar öğretim için sadeleştirildi. Ayrılmış görünümde dokuların birbirine uzaklığı temsili.</p>')
 }
 function settings(){
  modal('Ayarlar','<h3>Anlatım düzeyi</h3>'+choice(levelNames,level,'level')+'<h3>Dinleme hızı</h3>'+choice(['0,8×','1×','1,2×'],[.8,1,1.2].indexOf(rate),'rate')+
  '<p class="muted">Keşif ve soru sesleri yapay sesle hazırlandı. Diğer düzeylerde cihazdaki Türkçe ses kullanılır.</p>'+
  row('Kullanım ve kısayollar','help','CircleHelp')+row('Kaynaklar ve lisanslar','credits','BookMarked')+row('Uygulamayı indir','downloads','Download')+
- '<h3>Bu cihazda</h3><p>'+done.length+' / '+library.length+' ders tamamlandı. İlerleme ve anlatım tercihleri bu tarayıcıda saklanır.</p>'+btn('İlerlemeyi sıfırla','erase','link')+'<p class="muted">Nöroanatomi 0.1.0 · Eğitim amaçlıdır.</p>','settings')
+ '<h3>Bu cihazda</h3><p>'+done.length+' / '+library.length+' ders tamamlandı. İlerleme ve anlatım tercihleri bu tarayıcıda saklanır.</p>'+btn('İlerlemeyi sıfırla','erase','link')+'<p class="muted">Nöroanatomi 0.2.0 · Eğitim amaçlıdır.</p>','settings')
 }
 function credits(){
  modal('Kaynaklar ve lisanslar','<p>Model, The General Hospital Corporation (MGH) lisanslı FreeSurfer fsaverage yüzeylerinden türetildi. Desikan–Killiany bölgeleri gruplandı. Renkler ve ayrılmış görünüm öğretim amaçlıdır.</p><p>Klinik ölçüm veya tanı için kullanılmaz. İnce yapılar ve beyincik yaprakları sadeleştirildi. Tek bir ortak şablon kullanılır.</p>'+
@@ -265,10 +367,10 @@ function credits(){
  '<p>İçerik bağımsız tıp eğitmeni incelemesinden geçmedi. Her dersin kendi kaynak listesi var.</p>'+referenceLinks()+webLink(url+'/blob/main/CREDITS.md','Tüm katkılar ve kaynak kodu'))
 }
 function downloads(){
- const base=url+'/releases/download/v0.1.0/Neuroanatomy-0.1.0-'
- modal('Uygulamayı indir','<p>0.1.0 · Türkçe dersler, sesler ve 3B atlas paketlere dahildir.</p>'+
+ const base=url+'/releases/download/v0.2.0/Neuroanatomy-0.2.0-'
+ modal('Uygulamayı indir','<p>0.2.0 · Türkçe dersler, sesler ve 3B atlas paketlere dahildir.</p>'+
  [['Monitor','Windows · x64','Windows-x64-portable.zip','ZIP dosyasını ayıkla ve Neuroanatomy.exe dosyasını aç.'],['Laptop','Linux · x64','Linux-x86_64.AppImage','Özellikler bölümünde çalıştırma izni ver ve dosyayı aç.'],['Smartphone','Android','Android.apk','APK dosyasını aç ve uygulama kimliğini kontrol edip yükle.']].map(([i,t,f,d])=>'<a class="row" href="'+base+f+'" rel="noopener" target="_blank">'+ico(i)+'<span>'+t+'<small>'+d+'</small></span>'+ico('Download')+'</a>').join('')+
- '<h3>Telefon ve tablet</h3><p>Tarayıcıda açabilir, iPhone’da Safari paylaşım menüsünden Ana Ekrana Ekle seçeneğini kullanabilirsin.</p>'+webLink(url+'/releases/tag/v0.1.0','Sürüm ve doğrulama bilgileri'))
+ '<h3>Telefon ve tablet</h3><p>Tarayıcıda açabilir, iPhone’da Safari paylaşım menüsünden Ana Ekrana Ekle seçeneğini kullanabilirsin.</p>'+webLink(url+'/releases/tag/v0.2.0','Sürüm ve doğrulama bilgileri'))
 }
 function act(cmd){
  const [a,v]=cmd.split(':'),i=Number(v),prior=dialogKind
@@ -276,48 +378,75 @@ function act(cmd){
  switch(a){
  case 'mode':navigate(i);return
  case 'home':navigate(0);return
+ case 'challenge':navigate(0);challenge=true;view.mono=false;focusStep();render();mobileFocus();return
+ case 'again':navigate(0);mobileFocus();readAlong=true;speak();return
+ case 'toTour':
+  clearLocation();selected=null;focusStep();render();mobileFocus();return
+ case 'whole':
+  if(mode===0){navigate(0);mobileFocus()}
+  else{highlight(null,true);render(true)}
+  return
  case 'back':
+  if(selected&&!returnPage){
+   const parent=cortex[selected]?.parent||(ocular[selected]&&selected!=='eye'?'eye':null)
+   if(parent){pick(parent);return}
+  }
+  clearLocation()
   if(selected&&returnPage){
    ;({mode,lesson,step,answer,routeIndex}=returnPage);returnPage=selected=null
-  }else{if(!selected)step=0;selected=null;lesson=null;routeIndex=-1;attempt=''}
+  }else{if(!selected)step=0;selected=null;lesson=null;routeIndex=-1;attempt='';challenge=false}
   focusStep();render();return
  case 'next':case 'prev':case 'go':
   attempt='';answer=null
   step=clampStep(a==='go'?i:step+(a==='next'?1:-1))
-  focusStep();render();return
- case 'area':pick(v);return
- case 'clue':attempt='retry';highlight('occipital',true);render();speak();return
+  if(mode===1&&lesson)save('position',step)
+  if(mode===0&&!selected&&(challenge||step===tour.length-2))view.mono=false
+  focusStep();render();if(readAlong&&mode===0&&!selected)speak();return
+ case 'area':if(!v){navigate(0);mobileFocus()}else pick(v);return
+ case 'clue':quizAttempt(null);return
  case 'detail':tab=['simple','links','practice'][i];render();return
- case 'lesson':showLesson(v);return
+ case 'lesson':case 'resume':showLesson(v,a==='resume');return
  case 'answer':
   if(!lesson||answer===lesson.answer)return
   answer=i;done=grade(done,lesson,i);save('done',JSON.stringify(done));render(true);return
- case 'route':mode=2;selected=returnPage=lesson=null;step=0;routeIndex=i;focusStep();render();return
+ case 'route':clearLocation();challenge=false;mode=2;selected=returnPage=lesson=null;step=0;routeIndex=i;focusStep();render();return
  case 'profiles':chooseProfile();return
  case 'profile':
   profile=profiles.find(p=>p.id===v)||null
-  if(profile){const target=selected||view.selection||'frontal';if(mode===0&&!selected&&step===5)step=0;pick(target);panel.querySelector('.study')?.scrollIntoView({block:'nearest'})}
+  if(profile){const target=selected||view.selection||'frontal';if(mode===0&&!selected){step=0;challenge=false}pick(target);panel.querySelector('.study')?.scrollIntoView({block:'nearest'})}
   else render()
   return
  case 'layers':layerMenu();return
  case 'group':modal('Beyin bölgeleri',row('Dış bölgeler','layer:outer','Brain','Dört lob, beyincik ve beyin sapı',section==='outer')+row('İç yapılar','layer:inner','Layers','İnsula, çekirdekler ve orta hat',section==='inner'));return
  case 'layer':
+  if(mode===0){clearLocation();selected=null;step=0;returnPage=null;attempt='';challenge=false}
+  highlight(null,true)
   view.layer=v;view.solo=false;view.split=false
   section=['inner','insula'].includes(v)?'inner':'outer'
-  if(view.selection&&((section==='inner')!==inside.includes(view.selection)||v==='insula'||view.selection==='insula'&&v==='inner'))view.selection=null
-  if(mode===0&&selected&&!view.selection){selected=null;step=0;returnPage=null}
   setView();render();return
- case 'camera':modal('Bakış yönü',Object.keys(views).slice(0,-1).map(k=>row(views[k],'view:'+k,'Box','',view.name===k)).join(''));return
- case 'view':setView(v);break
+ case 'camera':modal('Bakış yönü',row('Varsayılan açı','view:auto','RotateCcw')+['left','right','top','front','back'].map(k=>row(views[k],'view:'+k,'Box','',view.name===k)).join('')+(view.lobe?row('Yarımküreyi değiştir','side','RefreshCw',view.side==='L'?'Sol':'Sağ'):'') );return
+ case 'view':if(view.flat)view.split=false;setView(v==='auto'?undefined:v);if(view.flat&&view.lobe){render(true);return}break
+ case 'field':
+  if(matchMedia('(max-width:960px)').matches){
+    const y=$('scene').getBoundingClientRect().top+scrollY
+    scrollTo({top:Math.max(0,y),behavior:'instant'})
+  }
+  trace(i)
+  for(const b of panel.querySelectorAll('.field button'))b.setAttribute('aria-pressed',b.dataset.action===cmd)
+  $('fieldResult').textContent=(i===1?'Sağdaki topun bilgisi turkuaz yoldan sol':'Soldaki topun bilgisi sarı yoldan sağ')+' yarımküreye gider. Mor noktalar görme alanını gösterir. '+(view.flat?'Renkli yolu gözünle takip et.':'Hız temsilidir.')
+  return
+ case 'side':flipSide();break
  case 'plus':zoom(1.18);break
  case 'minus':zoom(1/1.18);break
  case 'reset':fit();focusStep();render(true);return
- case 'split':if(!view.flat){view.split=!view.split;view.solo=false;view.zoom=1}break
+ case 'split':separate();if(selected&&view.lobe)render(true);else toolbar();return
  case 'tags':view.tags=!view.tags;break
  case 'mono':if(!view.flat)view.mono=!view.mono;break
- case 'solo':if(view.selection&&!view.flat){view.solo=!view.solo;view.split=false;view.zoom=1;render(true)}return
+ case 'solo':if(view.selection&&!view.flat&&!view.ocular){view.solo=!view.solo;view.split=false;setView();render(true)}return
  case 'expand':document.body.classList.toggle('expanded');break
- case 'speak':speak();return
+ case 'speak':
+  if(mode===0&&!selected)readAlong=!speaking
+  speak();return
  case 'search':searchBox();return
  case 'clearSearch':$('query').value='';$('query').dispatchEvent(new Event('input'));$('query').focus();return
  case 'level':
@@ -326,7 +455,7 @@ function act(cmd){
   return
  case 'rate':rate=[.8,1,1.2][i];save('rate',rate);settings();return
  case 'help':
-  modal('Atlası kullan','<p>Bir bölgeyi seç veya bölge listesini kullan. Modeli sürükleyerek döndür. İki parmakla ya da artı ve eksi düğmeleriyle yakınlaştır.</p><p>“Katmanlar” ile derindeki yapıları göster. “Ayır” parçaları şematik olarak uzaklaştırır. Başlangıca dönmek için Nöroanatomi adına dokun.</p><p>Klavyeyle modele odaklandığında ok tuşlarıyla döndür. E ile ayır, L ile etiketleri, C ile renkleri ve I ile tek bölgeyi açıp kapat. R ile görünümü sıfırla. Escape ile çık.</p>'+btn('Ayarlar','settings'));return
+  modal('Atlası kullan','<p>Sesli keşifte Dinle’ye dokun. Sonraki adıma geçtiğinde yeni metin okunur. Durdur ile sesi kesebilirsin.</p><p>Göze dokunarak kesiti aç. Yolu izle ile sağ ya da sol görme alanını seç. Bir loba dokunursan renkli alt bölgeler açılır. Ayır düğmesi onları birbirinden uzaklaştırır.</p><p>Bir bölgeyi seç veya bölge listesini kullan. Modeli sürükleyerek döndür. İki parmakla ya da artı ve eksi düğmeleriyle yakınlaştır.</p><p>“Katmanlar” ile derindeki yapıları göster. “Ayır” parçaları şematik olarak uzaklaştırır. Başlangıca dönmek için Nöroanatomi adına dokun.</p><p>Klavyeyle modele odaklandığında ok tuşlarıyla döndür. E ile ayır, L ile etiketleri, C ile renkleri ve I ile tek bölgeyi açıp kapat. R ile görünümü sıfırla. Escape ile çık.</p>'+btn('Ayarlar','settings'));return
  case 'downloads':downloads();return
  case 'settings':settings();return
  case 'credits':credits();return
@@ -335,26 +464,30 @@ function act(cmd){
   {const pre=$('licenseText');fetch('./licenses/'+v+'.txt').then(r=>{if(!r.ok)throw Error();return r.text()}).then(t=>pre.textContent=t).catch(()=>pre.textContent='Lisans dosyası açılamadı. Yeniden dene.')}
   return
  case 'erase':modal('İlerlemeyi sıfırla','<p>Bu cihazdaki tamamlanmış ders işaretleri silinecek. Hız ve düzey tercihlerin korunacak.</p><div class="controls">'+btn('Vazgeç','settings')+btn('Sıfırla','confirm','primary')+'</div>');return
- case 'confirm':done=[];answer=null;save('done','[]');save('last','');render();tell('İlerleme sıfırlandı.');return
+ case 'confirm':done=[];answer=null;save('done','[]');save('last','');save('position',0);render();tell('İlerleme sıfırlandı.');return
  case 'reload':location.reload();return
  default:return
  }
  toolbar();draw()
 }
-function clampStep(n){return Math.max(0,Math.min(n,mode===0?tour.length-1:mode===1?3:routes[routeIndex].steps.length-1))}
+function clampStep(n){return Math.max(0,Math.min(n,mode===0?(challenge?challenges:tour).length-1:mode===1?3:routes[routeIndex].steps.length-1))}
 document.addEventListener('click',e=>{
  const b=e.target.closest('[data-action]')
  if(!b)return
+ if(b.matches('a')){
+  if(e.ctrlKey||e.metaKey||e.shiftKey||e.altKey||e.button!==0)return
+  e.preventDefault()
+ }
  const cmd=b.dataset.action
  const byKeyboard=e.detail===0
  const stayed=b.matches('#tools *,#atlasbar *,#head *')
  act(cmd)
- if(/^(lesson|route|next|prev|back|go)(:|$)/.test(cmd)||['mode:1','mode:2'].includes(cmd))mobileFocus()
+ if(/^(lesson|resume|route|next|prev|back|go)(:|$)/.test(cmd)||['mode:1','mode:2'].includes(cmd))mobileFocus()
  if(cmd==='home'||cmd==='mode:0'||cmd==='mode:3')scrollTo(0,0)
  if(byKeyboard&&!dlg.open&&!b.isConnected){
    const target=[...document.querySelectorAll('button[data-action]')].find(el=>el.dataset.action===cmd&&!el.closest('dialog')&&!el.disabled)
    if(stayed&&target)target.focus()
-   else (target&&panel.contains(target)?target:panel).focus({preventScroll:false})
+   else (target&&panel.contains(target)?target:panel).focus({preventScroll:true})
  }
 })
 document.addEventListener('keydown',e=>{
@@ -363,7 +496,7 @@ document.addEventListener('keydown',e=>{
  if(e.ctrlKey||e.altKey||e.metaKey||mode===3||e.target.matches('input,select,textarea'))return
  if(e.key==='Escape'){
    if(document.body.classList.contains('expanded'))act('expand')
-   else if(selected||lesson||routeIndex>=0)act('back')
+   else if(selected||lesson||challenge||routeIndex>=0)act('back')
    return
  }
  const cmd={e:'split',l:'tags',c:'mono',i:'solo',r:'reset'}[e.key.toLowerCase()]
@@ -374,4 +507,5 @@ dlg.addEventListener('click',e=>{
 })
 document.addEventListener('visibilitychange',()=>{if(document.hidden)stop()})
 render()
+restoreLocation(history.state)
 start(pick,toolbar)

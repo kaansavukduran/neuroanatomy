@@ -1,14 +1,14 @@
 # Nöroanatomi
 
-[3B atlası aç](https://kaansavukduran.github.io/neuroanatomy/) · [Uygulamayı indir](https://github.com/kaansavukduran/neuroanatomy/releases/tag/v0.1.0) · [Geliştirme planı](docs/superpowers/plans/2026-12-15-neuroanatomy.md)
+[3B atlası aç](https://kaansavukduran.github.io/neuroanatomy/) · [Uygulamayı indir](https://github.com/kaansavukduran/neuroanatomy/releases/tag/v0.2.0) · [Geliştirme planı](docs/superpowers/plans/2026-12-15-neuroanatomy.md)
 
-Kırmızı bir topun görüntüsünün gözden beyne nasıl ulaştığını dinle. Beyni döndür, bir bölgeye dokun ve onunla birlikte çalışan yapıları bul. Türkçe ilk sürüm olan 0.1.0, 68 ders ve 293 yapay ses kaydı içerir. Çocuklarla birlikte kullanımda yetişkin eşliği önerilir.
+Kırmızı bir topun görüntüsünün gözden beyne nasıl ulaştığını dinle. Beyni döndür, bir bölgeye dokun ve onunla birlikte çalışan yapıları bul. 0.2.0 sürümünde 19 ünite, 112 Türkçe ders, 336 adım, 112 açıklamalı soru ve 493 yapay ses kaydı var. Çocuklarla birlikte kullanımda yetişkin eşliği önerilir.
 
 ![Uygulamada sesli keşif ve 3B atlas](docs/atlas.png)
 
 ## Nasıl kullanılır?
 
-1. **3B Atlas** açıldığında **Dinle** ve **Sonraki adım** düğmeleriyle altı adımı izle. Son adımda görme bölgesini bul. Fare veya parmakla sürükleyerek döndür, iki parmakla ya da artı ve eksiyle yakınlaştır.
+1. **3B Atlas** açıldığında **Dinle** ve **Sonraki adım** düğmeleriyle 11 adımlık turu izle. İlk kez Dinle’ye basınca adımları değiştirdikçe yeni metin okunur. Durdur ile sesi kesebilirsin. Turun sonunda görme bölgesini bul. **Lobu bul** ile görme, işitme, dokunma ve hareket görevlerini çöz. Fare veya parmakla sürükleyerek döndür, iki parmakla ya da artı ve eksiyle yakınlaştır.
 2. Bir etiketi, beyin yüzeyini veya listedeki adı seç. **Bağlantılar** ve **Alıştırma** bölümlerini aç. **Katmanlar → İç yapılar** ile derine bak. **Ayır** bir eğitim şemasıdır. Ayrı dokuların cerrahi olarak çıkarılmasını göstermez. WebGL 2 açılmazsa aynı modelin sabit ve tıklanabilir görünümü kullanılır.
 3. **Dersler → İlk derse başla** ile bir konu aç. **Keşif**, **Temel** ve **Tıp** aynı basamağın farklı açıklamalarıdır. Doğru cevap verdiğinde ders tamamlanır. Keşif ve soru sesleri pakete dahildir. İleri metinlerde cihazın yerel Türkçe sesi gerekir.
 4. **Sinir yolları** bölümünde görme, işitme, ince dokunma, ağrı ve sıcaklık, el hareketi, denge, koku veya tat yolunu seç. Şemadaki sayılar sırayı, kesikli çizgiler ek yolları gösterir. Şemalar liflerin gerçek üç boyutlu izleri değildir.
@@ -17,9 +17,23 @@ Kırmızı bir topun görüntüsünün gözden beyne nasıl ulaştığını dinl
 
 Klavyeyle Tab ve Enter kullan. Model odaktayken oklar döndürür. E ayırır, L etiketleri, C doku rengini, I seçili bölgeyi değiştirir, R görünümü sıfırlar. Ctrl+K veya ⌘K aramayı açar. Escape diyalogdan veya ayrıntıdan çıkar. Kaydırma çubukları görünmez. Dokunma, tekerlek ve klavyeyle metinlerin devamına erişebilirsin.
 
+## Gözden beyne
+
+[Gözü aç](https://kaansavukduran.github.io/neuroanatomy/#atlas/eye). **Retina** ile arka tabakayı, **Optik disk** ile liflerin çıkışını incele. Retina ve görme siniri merkezi sinir sistemindendir. Kornea ve mercek, ışığı retinaya odaklar. **Yolu izle** düğmesine bas. Bakışını ortada tuttuğunu hayal et ve topun hangi tarafta belirdiğini seç. İki gözün burun tarafındaki retina yarılarından gelen lifler kavşakta taraf değiştirir. Sol görme alanı sağ yarımküreye, sağ görme alanı sol yarımküreye yönelir. Turuncu duraklar talamustaki görme çekirdeklerini, mor uçlar görme korteksi çevresini gösterir. Hız ve lif sayısı temsilidir. [Yöntem ve kaynaklar](public/licenses/EYES.md).
+
+![Sol gözün kesiti](docs/goz.png)
+
+## Bir lobun içini keşfet
+
+[Frontal lobu aç](https://kaansavukduran.github.io/neuroanatomy/#atlas/frontal). **Ayır** düğmesine bas ve hareket kıvrımını seç. **Tek başına** ile yüzeye yakından bak. **Üç adımda öğren** ile o bölgenin dersini aç. Bir üst düzeye dönmek için başlıktaki yolun ilgili bölümüne dokun. Adres çubuğundaki bağlantı seçili bölgeyi doğrudan açar.
+
+![Frontal lobun ayrı ayrı seçilebilen 11 bölümü](docs/ayir.png)
+
+İki yarımkürede ayrı hesaplanan 29 alt bölge var. Frontal lob 11, parietal lob 5, temporal lob 9, oksipital lob 4 bölümle gösteriliyor. Bunlar Desikan–Killiany atlasında kıvrımlara göre çizilmiş yaklaşık sınırlardır. Tek bir işlevin veya klinik bir lezyonun kesin sınırını vermezler. WebGL 2 kullanılamıyorsa bütün beyin ve gözler, göz kesiti, görme yolu ve sol yarımküreye ait lobların dış, iç ve ayrılmış görünümleri tıklanabilir sabit çizimlere geçer. Bu modda hareketli sinyal ve yarımküre değişimi kullanılamaz.
+
 ## Kapsam ve kanıt sınırı
 
-12 ünite günlük keşif, yönler ve gelişim, omurilik ve duyu, hareket, kafa sinirleri, iç organlar, bellek ve dil, damarlar ve kesitler, hücre ve sinyal, sinaps ve reseptörler, bariyer ve enerji, öğrenme ve plastisite konularını kapsar. Derslerde 90 farklı okuma bağlantısı vardır. Uygulama, tıp eğitimi için başlangıç ve tekrar aracıdır. Tam bir fakülte müfredatı veya tanı aracı olarak doğrulanmamıştır. Uzman incelemesi ve çocuklarla kullanım testi henüz yapılmadı.
+19 ünite günlük keşif, yönler ve gelişim, omurilik ve duyu, hareket, kafa sinirleri, iç organlar, bellek ve dil, damarlar ve kesitler, hücre ve sinyal, sinaps ve reseptörler, bariyer ve enerji, öğrenme ve plastisite, göz, görme devreleri ve dört lobun alt bölgelerini kapsar. Derslerde 120 farklı okuma bağlantısı vardır. Uygulama, tıp eğitimi için başlangıç ve tekrar aracıdır. Tam bir fakülte müfredatı veya tanı aracı olarak doğrulanmamıştır. Uzman incelemesi ve çocuklarla kullanım testi henüz yapılmadı.
 
 Ortak [FreeSurfer yüzeyi](public/licenses/BRAIN.md) 24 yüzey parçasından 13 öğretim grubu oluşturur. Omurilik ve hipotalamus ayrı ağlar halinde modellenmedi. [Hahn ve ark.](https://pmc.ncbi.nlm.nih.gov/articles/PMC4585501/) 94 katılımcıda grup ölçülerini raporladı. Toplam kafa içi hacim beyin dokusuyla birlikte beyin omurilik sıvısını da içerir. Bu özetler dört bağımsız ortalama yüzey oluşturmaya yetmez. Hiçbir gruptan bir bireyin kimliği, becerisi veya zekâsı çıkarılamaz. [ENIGMA](https://pubmed.ncbi.nlm.nih.gov/34030966/) sonuçları ölçüte ve bölgeye göre değişmektedir.
 

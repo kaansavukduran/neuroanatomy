@@ -3,15 +3,15 @@ import assert from 'node:assert/strict'
 import {readFileSync,existsSync} from 'node:fs'
 import {regions,routes} from '../src/atlas.js'
 import {profiles} from '../src/profiles.js'
-import {library,units,anchorFor,search} from '../src/library.js'
+import {library,areas,units,anchorFor,search} from '../src/library.js'
 import {routeArt} from '../src/routeArt.js'
-test('12 ünite, 68 tekil ders, tüm anlatımlar ve cevap seçenekleri',()=>{
- assert.equal(units.length,12)
- assert.equal(library.length,68)
- assert.equal(new Set(library.map(l=>l.id)).size,68)
+test('19 ünite, 112 tekil ders, tüm anlatımlar ve cevap seçenekleri',()=>{
+ assert.equal(units.length,19)
+ assert.equal(library.length,112)
+ assert.equal(new Set(library.map(l=>l.id)).size,112)
  for(const l of library){
    assert.equal(l.steps.length,3)
-   assert.ok(regions[anchorFor(l.region)],l.id)
+   assert.ok(areas[anchorFor(l.region)],l.id)
    for(const step of l.steps) for(const key of ['simple','explain','clinical'])assert.ok(step[key]?.trim(),l.id)
    assert.equal(l.options.length,3)
    assert.ok(l.options[l.answer]&&l.why&&l.question,l.id)

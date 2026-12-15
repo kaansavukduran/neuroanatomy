@@ -31,3 +31,18 @@ python3 -m venv .venv
 ## WebGL gerektirmeyen görseller
 
 Yandan ve iç yapılara odaklı WebP görüntüleri aynı modelin saydam, önceden hesaplanmış izdüşümleridir. Renkler uygulamanın bölge listesinden gelir. Bu görüntüler ve bölgelerin tıklama alanlarını belirleyen gri tonlu haritalar da modelle aynı lisans koşullarına tabidir. İsteğe bağlı yeniden üretim için yukarıdaki ortama Pillow ekleyin ve model dosyasının bulunduğu dizinde `python render_brain.py /projenin/yolu/src/atlas.js` komutunu kullanın.
+## Lobların alt bölgeleri
+
+İki yarımküre için [Desikan–Killiany atlasının](https://doi.org/10.1016/j.neuroimage.2006.01.021) 29 kortikal etiketi, bu uygulamadaki dört ana lobun içinde gösterilir. Frontal lob 11, parietal lob 5, temporal lob 9 ve oksipital lob 4 bölüm içerir. İnsula ve singulat korteks bu dört grubun dışında kalır. Sınırlar kıvrımlara dayalı bir sınıflandırmayı gösterir. Örneğin kalkarin oluk çevresindeki etiketin sınırı, bir kişinin birincil görme alanının kesin sınırını belirlemez. Bir göreve birkaç bölge birlikte katılabilir.
+
+Kaynak FreeSurfer **fsaverage** şablonunun `lh.aparc.annot` ve `rh.aparc.annot` etiketleridir. Sağ ve sol ayrı ayrı işlendi. `build_parcels.py`, `build_brain.py` ile aynı yüzey sadeleştirmesini tekrarlar ve üçgen sırasının mevcut modelle eşleşmesini denetler. Yakın kaynak noktalarından alınan etiketler kortikal yüzey boyunca iki adım yumuşatılır. Her üçgen yalnızca kendi lobundaki etiketlerden en çok destek alan bölgeye atanır. Ortak sınırda küçük adacıklar giderilir. Çizimdeki küçük köşeli basamaklar, kıvrımların bilgisayarda üçgenlerle ifade edilmesinden kaynaklanır.
+
+`parcels.bin` her üçgen başına tek bayt tutar. `parcels.json` etiket sözlüğünü, üçgen aralıklarını, renkleri, eğitim amaçlı görünümleri ve ayrılmış görünümdeki hareket miktarlarını içerir. Dış, iç ve ayrılmış WebP görünümleri sol yarımküreden hesaplanır. Her PNG haritasında siyah zemin kodu 0, diğer değerler görüntüdeki bölgenin kimliğidir. Bu türev dosyalar, uygulanabilir [FreeSurfer lisansı](FreeSurfer.txt) ve değişiklik bildirimiyle birlikte dağıtılmalıdır.
+
+Yeniden üretmek için `build_brain.py` çıktılarının bulunduğu dizinde, aynı Python ortamına Pillow 13.0.0 ekleyin. Ardından betiği aşağıdaki gibi çalıştırın.
+
+```sh
+python build_parcels.py brain.glb fsaverage
+```
+
+Bu sürümde iki yarımkürede toplam 174.844 lob üçgeninin hepsi etiketlendi. Her alt bölgenin yüzey alanı, kaynakta üçgen alanını üç köşesine eşit paylaştırarak hesaplanan karşılığıyla kıyaslandı. En büyük göreli fark %2'nin altında kaldı. Bu ölçüm yalnızca modelin dönüştürülmesini denetler. Kişiye özel anatomik ölçüm veya klinik doğrulama yerine kullanılamaz.

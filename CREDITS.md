@@ -4,10 +4,11 @@ Kontrol tarihi 15 Aralık 2026. Kamuya sunulan paketlerdeki üçüncü taraf lis
 
 | Varlık ve sahibi | Kaynak | Durum ve koşul | Kullanım |
 | --- | --- | --- | --- |
-| FreeSurfer fsaverage, The General Hospital Corporation (MGH) | [Veri ve yöntem](public/licenses/BRAIN.md) | KOŞULLU · [FreeSurfer v1.0](public/licenses/FreeSurfer.txt), MGH önsözü, özgün atıf, değişiklik notu ve koşullar saklanır | brain.glb, iki sabit WebP görünümü ve seçim maskeleri |
+| FreeSurfer fsaverage, The General Hospital Corporation (MGH) | [Veri ve yöntem](public/licenses/BRAIN.md) | KOŞULLU · [FreeSurfer v1.0](public/licenses/FreeSurfer.txt), MGH önsözü, özgün atıf, değişiklik notu ve koşullar saklanır | brain.glb, 29 bölgenin yüzey etiketleri, sabit WebP görünümleri ve seçim maskeleri |
 | Inter, Inter Project Authors | [Inter](https://github.com/rsms/inter) | KOŞULLU · [SIL OFL 1.1](public/licenses/Inter.txt), telif ve lisans korunur. Font değiştirilmedi | Yerel değişken font, Türkçe karakterler Latin ve Latin Extended dosyalarından |
 | Lucide contributors ve Feather | [Lucide](https://github.com/lucide-icons/lucide) | KOŞULLU · [ISC ve MIT](public/licenses/Lucide.txt), telif ve izin bildirimleri korunur | Arayüz simgeleri |
 | Three.js authors | [Three.js](https://github.com/mrdoob/three.js) | KOŞULLU · [MIT](public/licenses/Three.txt), telif ve izin bildirimi korunur | 3B sahne ve glTF yükleyici |
+| Göz küreleri, kesit ve görme yolları | [Yöntem ve kaynaklar](public/licenses/EYES.md) | Three.js ile oluşturulan özgün geometriler. Birleşik görünümler için aynı MGH koşulları korunur. | Göz, kavşak, görme çekirdeği ve korteks |
 | Uygulama işareti, göz çizimi, 36 yol durumu ve 4 laboratuvar çizimi | Bu projedeki SVG kaynakları | TAMAM · Codex ile bu uygulama için çizilen özgün vektörler | Atlas, keşif, yollar ve laboratuvar |
 | Paketleme araçları | [Kaynaklar ve koşullar](packaging/README.md) | KOŞULLU · Electron, Chromium, AppImage ve Go bildirimleri ilgili paketlerde tutulur | Yerel paketler |
 

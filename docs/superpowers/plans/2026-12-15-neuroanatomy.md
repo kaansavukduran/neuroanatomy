@@ -12,6 +12,13 @@ Amaç, öğrencinin bir nesneyi gördüğünde, ona uzandığında ve onu hatır
 6. **Denetle.** `tests` içerik, kaynak, durum ve bağlantı denetimleri. Gerçek sayfada 320, 390, masaüstü, büyütme, klavye, hareket azaltma ve ses testleri. Boş sonuç, yanlış yanıt, sıfırlama, modele erişememe ve yeniden açma denenir.
 7. **Yayınla.** `.github/workflows/pages.yml` yalnız ana daldan test ve derleme sonrası Pages'e dağıtır. Aynı derlemeden Windows taşınabilir, Linux AppImage ve Android APK hazırla. Dosyaların bütünlüğünü ve ulaşılabilirliğini denetle. Gerçek cihaz testi ayrı kaydedilir.
 
+## 0.2.0 için ek hedefler
+
+1. Gözü ayrı bir sahneye girmeden bul. İki görme sinirini aynı 3B görünümde izle. Göz kesitine ve görme yoluna geç. İki görme alanını seç, çaprazlaşan ve aynı tarafta kalan lifleri karşılaştır. Hareket azaltılmışsa aynı seçim renklerle izlenebilsin.
+2. Dört lobu gerçek yüzey etiketlerinden 29 bölgeye ayır. Sağ ve sol verileri ayrı tut. Model, etiket, arama ve bölüm listesi aynı açıklamaya gitsin. Geri düğmesi ve doğrudan bağlantı çalışsın.
+3. Göz için 15, loblar için 29 ders ekle. İlk düzeyin adımlarını ve sorularını seslendir. Doğru cevap kayıtlarını koru. Bir ders yarıda bırakılırsa aynı adım geri gelsin.
+4. Her bir alt bölgenin doğru yüzeye bağlandığını, her iki yarımküreyi, 2B maskeleri, dar ekranda görünür adım düğmelerini ve çevrimdışı sesleri denetle. Yayın öncesinde imzalı Android paketindeki her dosyayı web derlemesiyle karşılaştır.
+
 ## Sonraki aşamalar ve sınırlar
 
 - Fakülte kapsamı için öğrenme hedeflerini kurumun ders çizelgesiyle satır satır eşleştir. Anatomi ve fizyoloji uzmanları içerik, model iç sınırları, terim ve çeldiricileri ayrı gözden geçirsin. Histoloji, kraniyal delikler, çekirdekler, klinik kesitler ve damar varyantları için lisanslı görüntü istasyonları ekle. Eksikler kapanana kadar tam müfredat eşdeğerliği ileri sürülmez.

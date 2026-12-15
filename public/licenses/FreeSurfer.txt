@@ -201,3 +201,11 @@ surfaces, aparc labels and aseg segmentation. The source data were grouped,
 smoothed, simplified, reoriented, centered, shaded and converted to glTF.
 This derived file is not an original FreeSurfer distribution. It is not
 intended for diagnosis, treatment or individualized clinical measurement.
+
+ADDITIONAL MODIFICATION NOTICE
+The parcel index and metadata, cortical WebP views and indexed PNG masks
+are educational derivatives of the FreeSurfer fsaverage pial surfaces
+and Desikan-Killiany aparc annotations. Labels were transferred to the
+simplified mesh, grouped by lobe, smoothed at boundaries and rendered.
+The separated views move regions apart for illustration. The modified
+data are unsuitable for clinical use or individual measurements.
