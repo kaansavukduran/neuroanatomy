@@ -55,7 +55,8 @@ with sync_playwright() as playwright:
             hit(f'.sb-choose input[value="{value}"]')
         hit(".sb-choose button")
         sb("select", "omega")
-        num("amount", "840")
+        # Immediately tap the next tab without a separate blur.
+        page.fill('[data-n="amount"]', "840")
         if mobile:
             sb("show")
         sb("tab", "science")
@@ -68,7 +69,7 @@ with sync_playwright() as playwright:
         sb("result", "aerobic")
         assert "Hipokampus" in page.inner_text(".sb-region")
         no_overflow()
-        hit(".sb-options > summary")
+        hit('.sb-options > summary:has-text("Besin matriksi")')
         old = page.inner_text(".food-matrix table")
         hit('.fm-choice [data-step="1"]')
         assert old != page.inner_text(".food-matrix table")

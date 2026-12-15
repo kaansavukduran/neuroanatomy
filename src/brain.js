@@ -123,8 +123,10 @@ export function inspectVolumes(){
  spread=0
  setView()
 }
+let spreadStart=0,spreadFrom=0
 export function separate(){
  if(view.ocular||view.layer==='measure'||view.flat&&!view.lobe&&view.layer!=='all')return
+ spreadStart=performance.now();spreadFrom=spread
  view.split=!view.split;view.solo=false;view.zoom=1
  if(view.lobe)setView()
  else draw()
@@ -199,7 +201,9 @@ export function clearSlice(){
 
 function updateModel(){
  const desired=view.split?1:0
- spread=reduce.matches||Math.abs(desired-spread)<.006?desired:spread+(desired-spread)*.19
+ // A slow software renderer should finish in the next available frame.
+ const fraction=clamp((performance.now()-spreadStart)/390,0,1)
+ if(spread!==desired)spread=reduce.matches||fraction>=1||spreadFrom===desired?desired:desired+(spreadFrom-desired)*(1-fraction)**3
  const inner=view.layer==='inner'
  const narrow=w<570
  const margin=view.tags?(narrow?1.14:1.41):1.10
